@@ -28,7 +28,7 @@ jobs:
       - name: Migration smoke test
         env:
           DATABASE_URL: sqlite:///./data/ci_backend.db
-        run: alembic upgrade head
+        run: mkdir -p data && alembic upgrade head
 
   postgres-migrations:
     runs-on: ubuntu-latest
