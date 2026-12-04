@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Threat Graph — A.C.T Forensics{% endblock %}
+{% block body_class %}graph-page{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/vis-network/standalone/umd/vis-network.min.css">
+<style>
+  #network { width: 100%; height: 620px; border: 1px solid var(--border); border-radius: 12px; background: #0b0e18; }
+  .path-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    background: var(--panel-2);
+    font-size: 0.88rem;
+  }
+  .path-item .head { display:flex;justify-content:space-between;align-items:center;margin-bottom:5px; }
+  .path-item .path { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--accent-2); margin-top: 5px; word-break: break-all; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-title">🕸️ Evidence Threat-Link Graph</div>
+      <div class="section-sub">Connects software vulnerabilities with digital-evidence risks to predict how attackers could access or manipulate sensitive files.</div>
+    </div>
+    <button class="btn btn-outline" onclick="network.fit()">Fit to screen</button>
+  </div>
+
+  <div id="network"></div>
+
+  <div class="card mt-4">
+    <div class="card-header"><h3>🎯 Predicted attack paths</h3></div>
+    <div class="card-body">
+      <p class="small mb-3">Possible routes an attacker could take from a network-facing weakness to sensitive evidence.</p>
+      <div id="pathsList" style="color:var(--muted); font-size:0.9rem;">Loading paths…</div>
+    </div>
+  </div>
+</section>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+<script>
+let network = null;
+
+async function loadGraph() {
+  const [gRes, pRes] = await Promise.all([
+    fetch('/api/graph_data'),
+    fetch('/api/attack_paths')
+  ]);
+  const graph = await gRes.json();
+  const pathsData = await pRes.json();
+
+  const nodes = new vis.DataSet(
+    graph.nodes.map((n, i) => ({
+      id: n.id || ('n' + i),
+      label: n.title || 'Node',
+      title: `${n.title || ''}\nSeverity: ${n.severity}\nCWE: ${n.cwe}\nFix: ${n.fix}`,
+      color: nodeColor(n.severity),
+      size: nodeSize(n.severity),
+      font: { color: '#fff', size: 14, strokeWidth: 2, strokeColor: '#000' }
+    }))
+  );
+
+  const edges = new vis.DataSet(
+    graph.edges.map((e, i) => ({
+      id: 'e' + i,
+      from: e.source_node,
+      to: e.target_node,
+      label: e.relationship,
+      title: `Relationship: ${e.relationship}\nRisk: ${e.risk_score}\nEvidence: ${e.evidence_link || '—'}`,
+      width: 1 + (e.risk_score || 0.5) * 4,
+      color: e.evidence_link ? '#ff4d4d' : '#00d4aa',
+      arrows: 'to',
+      dashes: e.evidence_link ? false : true
+    }))
+  ).filter(e => e.from && e.to && nodes.get(e.from) && nodes.get(e.to));
+
+  const container = document.getElementById('network');
+  network = new vis.Network(container, { nodes, edges }, {
+    nodes: { shape: 'dot', borderWidth: 2, shadow: true },
+    edges: { smooth: { type: 'cubicBezier', roundness: 0.2 }, shadow: true },
+    physics: { enabled: true, solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -60, centralGravity: 0.02, springLength: 200 } },
+    interaction: { hover: true },
+    layout: { improvedLayout: true, randomSeed: 42 }
+  });
+  window.network = network;
+
+  const pathsList = document.getElementById('pathsList');
+  const paths = pathsData.paths || [];
+  if (paths.length) {
+    pathsList.innerHTML = paths.map((p, i) => `
+      <div class="path-item">
+        <div class="head">
+          <span style="font-weight:800;color:var(--text);">Path ${i + 1}</span>
+          <span class="risk" style="color:var(--danger);font-weight:800;">Risk: ${(p.risk_score * 100).toFixed(0)}% · ${p.steps} step(s)${p.evidence_involved ? ' · evidence involved' : ''}</span>
+        </div>
+        <div class="path">${escapeHtml(p.path)}</div>
+      </div>
+    `).join('');
+  } else {
+    pathsList.innerHTML = '<div style="color:var(--muted);">No distinct attack paths predicted.</div>';
+  }
+}
+
+function nodeColor(sev) {
+  switch (sev) {
+    case 'Critical': return '#ff4d4d';
+    case 'High': return '#ff9f43';
+    case 'Medium': return '#ffb800';
+    default: return '#00d4aa';
+  }
+}
+function nodeSize(sev) {
+  return { Critical: 30, High: 26, Medium: 22, Low: 18 }[sev] || 20;
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const d = document.createElement('div');
+  d.textContent = text;
+  return d.innerHTML;
+}
+
+loadGraph();
+</script>
+{% endblock %}

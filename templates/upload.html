@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+{% block title %}Evidence — A.C.T Forensics{% endblock %}
+{% block body_class %}upload-page{% endblock %}
+{% block extra_head %}
+<style>
+  .result-card { animation: fadeIn 0.5s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .region-box {
+    position: absolute; border: 2px dashed var(--accent);
+    background: rgba(0, 212, 170, 0.1); pointer-events: none;
+    border-radius: 4px; box-shadow: 0 0 14px var(--accent-glow); display: none;
+  }
+  #regionCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; }
+  .hidden { display: none !important; }
+  .file-kind {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0c0f18; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px;
+  }
+  .detail-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin-top: 14px;
+  }
+  .detail-item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .detail-item .lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .detail-item .val { font-size: 0.9rem; color: var(--text); word-break: break-all; }
+  .detail-item .val.mono { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.82rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-title">📁 Evidence Upload</div>
+      <div class="section-sub">Attach images, videos, documents or audio. We inspect the file source code for AI watermarks (ChatGPT, Claude, Midjourney, etc.) and camera EXIF to tell you if it's real or AI-generated.</div>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+
+  <!-- Upload -->
+  <div class="card">
+    <div class="card-header"><h3>📤 Upload a file</h3></div>
+    <div class="card-body">
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="drop-zone" id="dropZone">
+          <span class="icon">📎</span>
+          <strong>Click or drag files here</strong>
+          <p>JPG, PNG, MP4, MP3, PDF, DOCX, TXT and more (max 50 MB).</p>
+          <input type="file" id="fileInput" name="file" class="hidden" multiple>
+          <div class="hint">Or <label id="browseBtn" style="cursor:pointer;color:var(--accent);text-decoration:underline;">browse files</label></div>
+        </div>
+        <div class="form-group mt-4">
+          <label>Your name (optional)</label>
+          <input type="text" name="analyst" class="form-control" placeholder="e.g. Officer Jane Doe">
+        </div>
+        <button type="submit" id="submitBtn" class="btn btn-primary">Analyse File</button>
+      </form>
+      <div id="uploadStatus" class="mt-4"></div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsPanel" class="card result-card hidden mt-4">
+    <div class="card-header">
+      <h3>🔍 Forensic Analysis Result</h3>
+      <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline">New Analysis</a>
+    </div>
+    <div class="card-body">
+
+      <div class="flex" style="gap:20px;">
+        <!-- Preview + meta -->
+        <div style="flex:1; min-width: 260px;">
+          <div id="resultPreview"></div>
+          <div class="file-list mt-3" id="fileMeta"></div>
+        </div>
+
+        <!-- Verdict + gauge -->
+        <div style="flex: 1.3; min-width: 300px;">
+          <div class="verdict-tag" id="verdictTag" style="margin-bottom: 10px;">
+            <span class="dot"></span><span id="verdictText">Analysing…</span>
+          </div>
+          <div class="ai-gauge">
+            <div class="head">
+              <span>AI / Fabricated probability</span>
+              <span class="pct" id="aiPct">— %</span>
+            </div>
+            <div class="track"><div class="fill" id="aiFill"></div></div>
+          </div>
+          <div class="mt-3" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="badge" id="confBadge">—</span>
+            <span class="badge" id="mediaBadge">—</span>
+            <span class="badge" id="decisionBadge">—</span>
+            {% if true %}<span class="badge badge-info" id="srcBadge">Source scanned</span>{% endif %}
+          </div>
+          <div class="notes-list mt-3" id="resultNotes"></div>
+        </div>
+      </div>
+
+      <!-- Region analysis for images -->
+      <div style="border-top:1px solid var(--border); padding-top: 18px; margin-top: 14px;">
+        <div class="file-type-header">🎯 Pinpoint where AI was used (portion check)</div>
+        <p class="small mb-3">Click anywhere on the image below. We analyse just that portion and tell you its AI % — showing exactly where AI appears.</p>
+        <div class="region-wrapper" id="regionWrapper">
+          <img id="regionImg" src="" alt="Evidence image">
+          <div id="regionBox" class="region-box"></div>
+          <canvas id="regionCanvas"></canvas>
+        </div>
+        <div class="region-hint">Click the image → result appears below.</div>
+        <div id="regionResult" class="mt-3"></div>
+      </div>
+
+      <!-- In-depth signals -->
+      <div id="signalsPanel" style="border-top:1px solid var(--border); padding-top: 18px; margin-top: 14px;" class="hidden">
+        <div class="file-type-header">🧬 In-depth forensic signals</div>
+        <p class="small mb-3">Explainable breakdown of why this score was given.</p>
+        <div id="signalsGrid" class="signal-grid"></div>
+        <div class="notes-list mt-3" id="allNotes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h3>🕒 Recent evidence</h3>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Evidence ID</th><th>File</th><th>Type</th><th>AI Risk</th><th>Verdict</th><th>SHA-256</th></tr>
+          </thead>
+          <tbody id="evidenceTableBody">
+            {% for e in evidence %}
+            <tr>
+              <td><span class="mono">{{ e.evidence_id }}</span></td>
+              <td>{{ e.filename }}</td>
+              <td><span class="badge badge-info">{{ e.file_type }}</span></td>
+              <td><span class="badge {% if e.ai_percentage >= 70 %}badge-high{% elif e.ai_percentage >= 45 %}badge-medium{% else %}badge-low{% endif %}">{{ "%.1f"|format(e.ai_percentage) }}%</span></td>
+              <td><span class="verdict-tag {% if e.ai_percentage >= 70 %}high{% elif e.ai_percentage >= 45 %}medium{% else %}low{% endif %}"><span class="dot"></span>{{ e.verdict }}</span></td>
+              <td><span class="mono small">{{ e.sha256[:12] }}…</span></td>
+            </tr>
+            {% endfor %}
+            {% if not evidence %}
+            <tr><td colspan="6" class="text-center small" style="color:var(--muted);">No evidence yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const browseBtn = document.getElementById('browseBtn');
+const uploadForm = document.getElementById('uploadForm');
+const submitBtn = document.getElementById('submitBtn');
+const uploadStatus = document.getElementById('uploadStatus');
+const resultsPanel = document.getElementById('resultsPanel');
+
+['dragenter','dragover'].forEach(evt => {
+  dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+});
+['dragleave','drop'].forEach(evt => {
+  dropZone.addEventListener(evt, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); });
+});
+dropZone.addEventListener('drop', (e) => {
+  const files = e.dataTransfer.files;
+  if (files.length) fileInput.files = files;
+});
+browseBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) dropZone.querySelector('span.icon').textContent = '✅';
+});
+
+uploadForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Analysing…';
+  resultsPanel.classList.add('hidden');
+  uploadStatus.innerHTML = '';
+
+  const formData = new FormData(uploadForm);
+  try {
+    const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Analysis failed');
+    renderResult(data);
+  } catch (err) {
+    uploadStatus.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Analyse File';
+  }
+});
+
+function renderResult(d) {
+  const ext = (d.filename || '').split('.').pop().toLowerCase();
+  const isImage = ['png','jpg','jpeg','webp','bmp'].includes(ext);
+
+  let previewHtml = '';
+  if (isImage && d.file_url) {
+    previewHtml = `<img src="${d.file_url}" style="max-width:100%;border-radius:10px;border:1px solid var(--border);">`;
+  } else {
+    previewHtml = `<div style="border:1px solid var(--border);border-radius:10px;background:#0c0f18;display:flex;align-items:center;justify-content:center;height:200px;color:var(--muted);">📄 ${(d.file_type||'file').toUpperCase()}</div>`;
+  }
+  document.getElementById('resultPreview').innerHTML = previewHtml;
+
+  document.getElementById('fileMeta').innerHTML = `
+    <div><strong>Evidence ID:</strong> <span class="mono">${d.evidence_id}</span></div>
+    <div><strong>File:</strong> ${d.filename}</div>
+    <div><strong>Type:</strong> ${d.file_type}</div>
+    <div><strong>Size:</strong> ${(d.file_size/1024).toFixed(1)} KB</div>
+    <div><strong>SHA-256:</strong> <span class="mono">${d.sha256}</span> <button class="copy-btn" onclick="copyHash('${d.sha256}')">Copy</button></div>
+  `;
+
+  const pct = d.ai_percentage || 0;
+  document.getElementById('aiPct').textContent = pct.toFixed(1) + ' %';
+  document.getElementById('verdictText').textContent = d.verdict;
+  const fill = document.getElementById('aiFill');
+  fill.style.width = pct + '%';
+  let vClass = 'low';
+  if (pct >= 70) vClass = 'high';
+  else if (pct >= 45) vClass = 'medium';
+  document.getElementById('verdictTag').className = 'verdict-tag mb-3 ' + vClass;
+  document.getElementById('confBadge').textContent = 'Confidence: ' + (d.confidence || '—');
+  document.getElementById('mediaBadge').textContent = 'Media: ' + (d.file_type || '—');
+  document.getElementById('decisionBadge').textContent = 'Decision: ' + (d.suitable_for_decision ? 'Ready' : 'Low resolution');
+
+  // Source scan info
+  const srcBadge = document.getElementById('srcBadge');
+  if (d.declared_ai) {
+    srcBadge.textContent = '⚠ AI watermark found';
+    srcBadge.className = 'badge badge-high';
+  } else if (d.has_camera_signature) {
+    srcBadge.textContent = '✓ Real camera detected';
+    srcBadge.className = 'badge badge-low';
+  } else {
+    srcBadge.textContent = 'Source scanned';
+    srcBadge.className = 'badge badge-info';
+  }
+
+  const notes = d.notes || [];
+  document.getElementById('resultNotes').innerHTML = notes.map(n => '<li>' + escapeHtml(n) + '</li>').join('') || '<li>No detailed notes.</li>';
+
+  // Region analysis
+  const regionWrapper = document.getElementById('regionWrapper');
+  const regionImg = document.getElementById('regionImg');
+  const regionBox = document.getElementById('regionBox');
+  const regionResult = document.getElementById('regionResult');
+
+  if (isImage && d.file_url) {
+    regionWrapper.classList.remove('hidden');
+    regionImg.src = d.file_url;
+    regionResult.innerHTML = '';
+    setupRegionAnalysis(d.evidence_id);
+  } else {
+    regionWrapper.classList.add('hidden');
+  }
+
+  // Signals panel
+  const signalsPanel = document.getElementById('signalsPanel');
+  const signalsGrid = document.getElementById('signalsGrid');
+  const allNotes = document.getElementById('allNotes');
+  if (d.signals && Object.keys(d.signals).length) {
+    signalsPanel.classList.remove('hidden');
+    signalsGrid.innerHTML = '';
+    for (const [key, sig] of Object.entries(d.signals)) {
+      if (!sig || typeof sig !== 'object') continue;
+      const score = Math.round((sig.score || 0) * 100);
+      const note = Array.isArray(sig.notes) ? sig.notes.join(' ') : (sig.notes || '');
+      signalsGrid.innerHTML += `
+        <div class="signal-chip">
+          <div class="chip-title">${key.toUpperCase()}</div>
+          <div class="chip-val">${score}%</div>
+          <div class="chip-note">${escapeHtml(note)}</div>
+        </div>
+      `;
+    }
+    allNotes.innerHTML = '<strong>Full notes:</strong><ul style="margin-top:8px;">' + notes.map(n => '<li>' + escapeHtml(n) + '</li>').join('') + '</ul>';
+  } else {
+    signalsPanel.classList.add('hidden');
+  }
+
+  resultsPanel.classList.remove('hidden');
+  resultsPanel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function copyHash(hash) {
+  navigator.clipboard.writeText(hash);
+  alert('SHA-256 copied');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+/* ---------- Region analysis ---------- */
+function setupRegionAnalysis(evidenceId) {
+  const canvas = document.getElementById('regionCanvas');
+  const img = document.getElementById('regionImg');
+  const box = document.getElementById('regionBox');
+  const resultEl = document.getElementById('regionResult');
+  let ctx;
+
+  img.onload = () => {
+    if (!ctx) {
+      ctx = canvas.getContext('2d');
+      canvas.width = img.naturalWidth || img.clientWidth;
+      canvas.height = img.naturalHeight || img.clientHeight;
+    }
+  };
+
+  img.addEventListener('click', async (e) => {
+    const rect = img.getBoundingClientRect();
+    const scaleX = (img.naturalWidth || img.clientWidth) / rect.width;
+    const scaleY = (img.naturalHeight || img.clientHeight) / rect.height;
+    const x = (e.clientX - rect.left) * scaleX;
+    const y = (e.clientY - rect.top) * scaleY;
+    const regionW = 160, regionH = 160;
+    const rx = Math.max(0, x - regionW/2);
+    const ry = Math.max(0, y - regionH/2);
+
+    const sx = rect.width / (img.naturalWidth || img.clientWidth);
+    const sy = rect.height / (img.naturalHeight || img.clientHeight);
+    box.style.display = 'block';
+    box.style.left = (rx * sx) + 'px';
+    box.style.top = (ry * sy) + 'px';
+    box.style.width = (regionW * sx) + 'px';
+    box.style.height = (regionH * sy) + 'px';
+
+    resultEl.innerHTML = '<div style="color:var(--muted);">Analysing portion…</div>';
+
+    const fd = new FormData();
+    fd.append('evidence_id', evidenceId);
+    fd.append('x', rx); fd.append('y', ry);
+    fd.append('w', regionW); fd.append('h', regionH);
+    fd.append('analyst', 'web-user');
+
+    try {
+      const res = await fetch('/api/analyze_region', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Region analysis failed');
+
+      let vClass = 'low';
+      if (data.ai_percentage >= 70) vClass = 'high';
+      else if (data.ai_percentage >= 45) vClass = 'medium';
+
+      resultEl.innerHTML = `
+        <div class="verdict-tag ${vClass}">
+          <span class="dot"></span>
+          <strong>Portion AI: ${data.ai_percentage.toFixed(1)}%</strong> — ${data.verdict}
+        </div>
+        <div class="small mt-2">Region: x≈${Math.round(data.region.x)}, y≈${Math.round(data.region.y)} (${data.region.w}×${data.region.h}px)</div>
+        <div class="notes-list mt-2">
+          ${(data.notes || []).map(n => '<li>' + escapeHtml(n) + '</li>').join('')}
+        </div>
+      `;
+    } catch (err) {
+      resultEl.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+    }
+  });
+}
+</script>
+{% endblock %}

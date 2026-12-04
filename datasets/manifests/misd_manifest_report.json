@@ -1,0 +1,12 @@
+{
+  "dataset_id": "misd-splicing",
+  "rows": 920,
+  "authentic_rows": 618,
+  "spliced_rows": 302,
+  "source_aware_groups": 155,
+  "exact_duplicate_rows_excluded": [
+    "datasets/raw/digital_evidence/misd/Dataset/Au/Au_ani_20068.jpg",
+    "datasets/raw/digital_evidence/misd/Dataset/Sp/Sp_D_sec_30365_sec_30107_cha_30294_228.jpg"
+  ],
+  "grouping": "Connected components over source identifiers parsed from authentic and spliced filenames."
+}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Integrity — A.C.T Forensics{% endblock %}
+{% block body_class %}integrity-page{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-title">🔐 SHA-256 Integrity</div>
+      <div class="section-sub">Every file is hashed with SHA-256 at upload. Re-upload the same file and we compare hashes to detect tampering — VALID, TAMPERED, or NOT_FOUND.</div>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+
+  <div class="grid" style="display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+    <!-- Verify form -->
+    <div class="card">
+      <div class="card-header"><h3>🔍 Verify a file</h3></div>
+      <div class="card-body">
+        <form id="verifyForm" enctype="multipart/form-data">
+          <div class="form-group">
+            <label>Evidence ID</label>
+            <input type="text" name="evidence_id" class="form-control" placeholder="e.g. ACT-AB3F9C2D1E" required>
+          </div>
+          <div class="form-group">
+            <label>File to verify</label>
+            <input type="file" name="file" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>Verifier (optional)</label>
+            <input type="text" name="analyst" class="form-control" placeholder="e.g. Officer Jane Doe">
+          </div>
+          <button type="submit" class="btn btn-primary">Verify Integrity</button>
+        </form>
+        <div id="verifyStatus" class="mt-4"></div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="card">
+      <div class="card-header"><h3>How it works</h3></div>
+      <div class="card-body">
+        <ul style="color:var(--muted); font-size:0.9rem; line-height:1.8; margin-left: 18px;">
+          <li><strong>SHA-256 hash</strong> computed at upload and stored on the custody ledger.</li>
+          <li>Re-upload → hash recomputed and compared against the stored record.</li>
+          <li><span style="color:var(--success); font-weight:800;">VALID</span> = hashes match — authentic, no tampering.</li>
+          <li><span style="color:var(--danger); font-weight:800;">TAMPERED</span> = hashes differ — file modified (evidence compromised).</li>
+          <li><span style="color:var(--warning); font-weight:800;">NOT_FOUND</span> = no record for that Evidence ID.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chain of custody -->
+  <div class="card mt-4">
+    <div class="card-header"><h3>⛓️ Chain-of-Custody Ledger</h3></div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Evidence ID</th><th>Action</th><th>Actor</th><th>Block Hash</th><th>Previous Hash</th></tr>
+          </thead>
+          <tbody>
+            {% for b in chain %}
+            <tr>
+              <td><span class="mono small">{{ b.block_index }}</span></td>
+              <td><span class="mono small">{{ b.evidence_id }}</span></td>
+              <td><span class="badge badge-info">{{ b.action }}</span></td>
+              <td>{{ b.actor }}</td>
+              <td><span class="mono small">{{ b.block_hash[:16] }}…</span> <button class="copy-btn" style="padding:2px 6px;" onclick="copyHash('{{ b.block_hash }}')">Copy</button></td>
+              <td><span class="mono small">{{ b.previous_hash[:12] }}…</span></td>
+            </tr>
+            {% endfor %}
+            {% if not chain %}
+            <tr><td colspan="6" class="text-center small" style="color:var(--muted);">Ledger is empty.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const verifyForm = document.getElementById('verifyForm');
+const verifyStatus = document.getElementById('verifyStatus');
+
+verifyForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(verifyForm);
+  try {
+    const res = await fetch('/api/verify_integrity', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Verification failed');
+
+    let cls = 'alert-info', icon = '🔐';
+    if (data.status === 'VALID') { cls = 'alert-success'; icon = '✅'; }
+    else if (data.status === 'TAMPERED') { cls = 'alert-danger'; icon = '⚠️'; }
+    else if (data.status === 'NOT_FOUND') { cls = 'alert-danger'; icon = '❌'; }
+
+    verifyStatus.innerHTML = `
+      <div class="alert ${cls}">
+        <strong>${icon} ${data.status}</strong><br>
+        ${data.message}<br>
+        ${data.uploaded_hash ? `<div class="mt-2"><strong>Uploaded hash:</strong> <span class="mono">${data.uploaded_hash}</span></div>` : ''}
+        ${data.original_hash ? `<div class="mt-2"><strong>Original hash:</strong> <span class="mono">${data.original_hash}</span></div>` : ''}
+      </div>
+    `;
+    verifyStatus.scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    verifyStatus.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+  }
+});
+
+function copyHash(hash) {
+  navigator.clipboard.writeText(hash);
+  alert('Hash copied');
+}
+</script>
+{% endblock %}

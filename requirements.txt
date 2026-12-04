@@ -1,0 +1,32 @@
+# Core API and legacy UI
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+SQLAlchemy>=2.0,<3
+alembic>=1.14,<2
+python-multipart>=0.0.20,<1
+httpx==0.28.1
+Flask>=3.1,<4
+Werkzeug>=3.1,<4
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
+PyYAML>=6.0,<7
+pytest>=8.3,<9
+pytest-cov>=6,<7
+ruff>=0.9,<1
+
+# Existing forensic engine
+numpy>=2.0,<3
+Pillow>=11,<14
+scipy>=1.14,<2
+networkx>=3.3,<4
+
+# Validated tabular inference/training baselines
+pandas>=2.2,<4
+scikit-learn>=1.5,<2
+xgboost>=2.1,<4
+joblib>=1.4,<2
+
+# Optional native/video support; install when video experiments are enabled.
+# opencv-python-headless>=4.10,<5

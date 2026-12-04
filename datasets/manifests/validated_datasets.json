@@ -1,0 +1,185 @@
+{
+  "uci-ai4i-2020": {
+    "status": "validated",
+    "rows": 10000,
+    "columns": [
+      "UDI",
+      "Product ID",
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "missing_cells": 0,
+    "duplicate_rows": 0,
+    "target": "Machine failure",
+    "label_counts": {
+      "0": 9661,
+      "1": 339
+    },
+    "raw_file_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"
+  },
+  "uci-phishing-websites": {
+    "status": "validated",
+    "rows": 11055,
+    "columns": [
+      "having_IP_Address",
+      "URL_Length",
+      "Shortining_Service",
+      "having_At_Symbol",
+      "double_slash_redirecting",
+      "Prefix_Suffix",
+      "having_Sub_Domain",
+      "SSLfinal_State",
+      "Domain_registeration_length",
+      "Favicon",
+      "port",
+      "HTTPS_token",
+      "Request_URL",
+      "URL_of_Anchor",
+      "Links_in_tags",
+      "SFH",
+      "Submitting_to_email",
+      "Abnormal_URL",
+      "Redirect",
+      "on_mouseover",
+      "RightClick",
+      "popUpWidnow",
+      "Iframe",
+      "age_of_domain",
+      "DNSRecord",
+      "web_traffic",
+      "Page_Rank",
+      "Google_Index",
+      "Links_pointing_to_page",
+      "Statistical_report",
+      "Result"
+    ],
+    "missing_cells": 0,
+    "duplicate_rows": 5206,
+    "target": "Result",
+    "label_counts": {
+      "1": 6157,
+      "-1": 4898
+    },
+    "raw_file_sha256": "3bcf93b1612306537ee2737751f1bac185b2a77886ab376644c3bf0c7f7cb3e6"
+  },
+  "uci-metropt-3": {
+    "status": "validated",
+    "rows": 1516948,
+    "columns": [
+      "Unnamed: 0",
+      "timestamp",
+      "TP2",
+      "TP3",
+      "H1",
+      "DV_pressure",
+      "Reservoirs",
+      "Oil_temperature",
+      "Motor_current",
+      "COMP",
+      "DV_eletric",
+      "Towers",
+      "MPG",
+      "LPS",
+      "Pressure_switch",
+      "Oil_level",
+      "Caudal_impulses"
+    ],
+    "missing_cells": 0,
+    "duplicate_rows": 0,
+    "target": "Failure intervals published by UCI; derived at 5-minute window level",
+    "timestamp_min": "2020-02-01 00:00:00",
+    "timestamp_max": "2020-09-01 03:59:50",
+    "raw_file_sha256": "db30ccb4ea402e3c8bf2c99db06e288d4f2a772f6928f9dbe26a920d69793e24"
+  },
+  "nasa-cmapss": {
+    "status": "validated",
+    "train_files": [
+      "train_FD001.txt",
+      "train_FD002.txt",
+      "train_FD003.txt",
+      "train_FD004.txt"
+    ],
+    "test_files": [
+      "test_FD001.txt",
+      "test_FD002.txt",
+      "test_FD003.txt",
+      "test_FD004.txt"
+    ],
+    "rul_files": [
+      "RUL_FD001.txt",
+      "RUL_FD002.txt",
+      "RUL_FD003.txt",
+      "RUL_FD004.txt"
+    ],
+    "train_rows": {
+      "train_FD001.txt": 20631,
+      "train_FD002.txt": 53759,
+      "train_FD003.txt": 24720,
+      "train_FD004.txt": 61249
+    },
+    "source_archive_sha256": "74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f"
+  },
+  "credit-card-fraud": {
+    "status": "validated",
+    "rows": 284807,
+    "columns": [
+      "Time",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount",
+      "Class"
+    ],
+    "missing_cells": 0,
+    "duplicate_rows": 1081,
+    "target": "Class",
+    "label_counts": {
+      "0": 284315,
+      "1": 492
+    },
+    "raw_file_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89"
+  },
+  "misd-splicing": {
+    "status": "validated",
+    "rows": 920,
+    "authentic_rows": 618,
+    "spliced_rows": 302,
+    "manifest_path": "datasets/manifests/misd_labels.csv",
+    "archive_sha256": "1cebdd5f316ab19e444f57d256243359b3777889f117f2fad0ef2b523eef51d5"
+  }
+}

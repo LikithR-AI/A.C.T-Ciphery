@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — A.C.T Forensics{% endblock %}
+{% block body_class %}dashboard{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-title">A.C.T Forensics</div>
+      <div class="section-sub">Digital evidence &amp; threat-link analysis. Upload files, verify integrity, scan websites, and map attack paths.</div>
+    </div>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary">+ New Case</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row mb-4">
+    <div class="stat-card">
+      <div class="label">Evidence Analysed</div>
+      <div class="value">{{ total_evidence }}</div>
+      <div class="small">Files scanned for AI fabrication</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">High AI Risk</div>
+      <div class="value" style="color:var(--danger);">{{ high_risk }}</div>
+      <div class="small">Likely AI-generated</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Appears Authentic</div>
+      <div class="value" style="color:var(--success);">{{ authentic }}</div>
+      <div class="small">Real camera evidence</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Chain Status</div>
+      <div class="value" style="color:{% if chain_valid %}var(--success){% else %}var(--danger){% endif %};">{{ 'Valid' if chain_valid else 'Compromised' }}</div>
+      <div class="small">{{ chain_message }}</div>
+    </div>
+  </div>
+
+  <div class="grid" style="display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+    <!-- Recent evidence -->
+    <div class="card" style="grid-column: span 2;">
+      <div class="card-header">
+        <h3>📁 Recent Evidence</h3>
+        <a href="{{ url_for('upload') }}" class="btn btn-sm btn-outline">View All</a>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Evidence ID</th>
+                <th>File</th>
+                <th>Type</th>
+                <th>AI Risk</th>
+                <th>Verdict</th>
+                <th>SHA-256</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in evidence %}
+              <tr>
+                <td><span class="mono">{{ e.evidence_id }}</span></td>
+                <td>{{ e.filename }}</td>
+                <td><span class="badge badge-info">{{ e.file_type }}</span></td>
+                <td>
+                  <div class="badge {% if e.ai_percentage >= 70 %}badge-high{% elif e.ai_percentage >= 45 %}badge-medium{% else %}badge-low{% endif %}">
+                    {{ "%.1f"|format(e.ai_percentage) }}%
+                  </div>
+                </td>
+                <td><span class="verdict-tag {% if e.ai_percentage >= 70 %}high{% elif e.ai_percentage >= 45 %}medium{% else %}low{% endif %}">
+                  <span class="dot"></span>{{ e.verdict }}
+                </span></td>
+                <td><span class="mono small">{{ e.sha256[:12] }}…</span></td>
+              </tr>
+              {% endfor %}
+              {% if not evidence %}
+              <tr><td colspan="6" class="text-center small" style="color:var(--muted);">No evidence uploaded yet.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div class="card" style="grid-column: span 1;">
+      <div class="card-header">
+        <h3>⚡ Quick Actions</h3>
+      </div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+        <a href="{{ url_for('upload') }}" class="btn btn-primary" style="justify-content:center;">📤 Upload &amp; Analyse Evidence</a>
+        <a href="{{ url_for('integrity_page') }}" class="btn btn-outline" style="justify-content:center;">🔐 Verify File Integrity</a>
+        <a href="{{ url_for('scan_page') }}" class="btn btn-outline" style="justify-content:center;">🌐 Scan Website Source</a>
+        <a href="{{ url_for('graph_page') }}" class="btn btn-outline" style="justify-content:center;">🕸️ View Threat Graph</a>
+        <a href="{{ url_for('report_page') }}" class="btn btn-outline" style="justify-content:center;">📄 Generate Report</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent integrity -->
+  <div class="card mt-4">
+    <div class="card-header">
+      <h3>🔐 Latest Integrity Checks</h3>
+    </div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Evidence ID</th><th>File</th><th>Status</th><th>Checked</th></tr>
+          </thead>
+          <tbody>
+            {% for i in integrity_hist %}
+            <tr>
+              <td><span class="mono small">{{ i.evidence_id or '—' }}</span></td>
+              <td>{{ i.filename }}</td>
+              <td><span class="badge {% if i.status=='VALID' %}badge-low{% elif i.status=='TAMPERED' %}badge-high{% else %}badge-info{% endif %}">{{ i.status }}</span></td>
+              <td><span class="small">{{ i.checked_at[:16] }}</span></td>
+            </tr>
+            {% endfor %}
+            {% if not integrity_hist %}
+            <tr><td colspan="4" class="text-center small" style="color:var(--muted);">No integrity checks yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

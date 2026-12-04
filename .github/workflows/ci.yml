@@ -1,0 +1,56 @@
+name: A.C.T. Forensics CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install core dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Lint
+        run: ruff check backend ml scripts
+      - name: Compile
+        run: python -m compileall -q backend ml scripts
+      - name: Test
+        env:
+          SECRET_KEY: ci-only-test-secret
+        run: pytest -q
+      - name: Migration smoke test
+        env:
+          DATABASE_URL: sqlite:///./data/ci_backend.db
+        run: alembic upgrade head
+
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: act
+          POSTGRES_PASSWORD: act
+          POSTGRES_DB: act_forensics
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U act -d act_forensics"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install migration dependencies
+        run: python -m pip install -r requirements.txt psycopg[binary]>=3.2
+      - name: Run PostgreSQL migrations
+        env:
+          DATABASE_URL: postgresql+psycopg://act:act@localhost:5432/act_forensics
+        run: alembic upgrade head

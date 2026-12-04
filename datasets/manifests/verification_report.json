@@ -1,0 +1,114 @@
+[
+  {
+    "dataset_id": "casia-v2",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "columbia-splicing",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "misd-splicing",
+    "exists": true,
+    "file_count": 1968,
+    "archive_sha256": "1cebdd5f316ab19e444f57d256243359b3777889f117f2fad0ef2b523eef51d5",
+    "verified": true
+  },
+  {
+    "dataset_id": "faceforensics-plus-plus",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "dfdc",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "uci-ai4i-2020",
+    "exists": true,
+    "file_count": 3,
+    "archive_sha256": "f601f14294bcf190f9d720676b7f0aea46a26cde9ab8ebc7b4f8174d9d26b252",
+    "verified": true
+  },
+  {
+    "dataset_id": "uci-metropt-3",
+    "exists": true,
+    "file_count": 4,
+    "archive_sha256": "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a",
+    "verified": true
+  },
+  {
+    "dataset_id": "nasa-cmapss",
+    "exists": true,
+    "file_count": 17,
+    "archive_sha256": "74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f",
+    "verified": true
+  },
+  {
+    "dataset_id": "nasa-ncmapss",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "ims-bearing",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "cwru-bearing",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "uci-phishing-websites",
+    "exists": true,
+    "file_count": 5,
+    "archive_sha256": "514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940",
+    "verified": true
+  },
+  {
+    "dataset_id": "phishtank",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "urlhaus",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  },
+  {
+    "dataset_id": "credit-card-fraud",
+    "exists": true,
+    "file_count": 3,
+    "archive_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "verified": true
+  },
+  {
+    "dataset_id": "ieee-cis-fraud",
+    "exists": false,
+    "file_count": 0,
+    "archive_sha256": null,
+    "verified": false
+  }
+]

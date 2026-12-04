@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Website Scan — A.C.T Forensics{% endblock %}
+{% block body_class %}scan-page{% endblock %}
+
+{% block content %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="section-title">🌐 Website Security Scan</div>
+      <div class="section-sub">Paste a URL. We fetch the page source code (HTML, JS, CSS) and scan it in depth for exposed keys, weak auth, XSS sinks, outdated libraries, and TLS issues.</div>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-outline">← Dashboard</a>
+  </div>
+
+  <div class="grid" style="display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));">
+    <!-- Scan form -->
+    <div class="card">
+      <div class="card-header"><h3>🔎 Scan a target URL</h3></div>
+      <div class="card-body">
+        <form id="scanForm">
+          <div class="form-group">
+            <label>Website URL</label>
+            <input type="url" name="target_url" class="form-control" placeholder="https://example.com" required>
+          </div>
+          <div class="form-group">
+            <label>Analyst (optional)</label>
+            <input type="text" name="analyst" class="form-control" placeholder="e.g. Officer Jane Doe">
+          </div>
+          <button type="submit" id="scanBtn" class="btn btn-primary">Start Deep Scan</button>
+        </form>
+        <div id="scanStatus" class="mt-4"></div>
+        <div id="scanResult" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- What we check -->
+    <div class="card">
+      <div class="card-header"><h3>What we check in source code</h3></div>
+      <div class="card-body">
+        <ul style="color:var(--muted); font-size:0.9rem; line-height:1.8; margin-left: 18px;">
+          <li><strong>Exposed keys/secrets</strong> — hardcoded API keys, passwords, Stripe keys.</li>
+          <li><strong>Weak auth</strong> — login forms using GET, passwords without protection.</li>
+          <li><strong>XSS sinks</strong> — eval(), document.write(), innerHTML.</li>
+          <li><strong>Outdated libraries</strong> — old jQuery, AngularJS.</li>
+          <li><strong>Info leakage</strong> — debug comments, console.log in production.</li>
+          <li><strong>SSL/TLS</strong> — certificate validity, HTTPS enforcement.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scan result -->
+  <div id="scanResultPanel" class="card hidden mt-4">
+    <div class="card-header">
+      <h3>🛡️ Scan Results</h3>
+    </div>
+    <div class="card-body">
+      <div class="scan-result-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Target</div>
+            <div style="font-weight:800;color:var(--text);" id="resTarget"></div>
+          </div>
+          <div>
+            <div style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Risk Level</div>
+            <div class="risk-big" id="resRisk" style="color:var(--danger);">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">Score</div>
+            <div style="font-weight:800;color:var(--text);" id="resScore">—</div>
+          </div>
+          <div>
+            <div style="font-size:0.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">SSL Valid</div>
+            <div style="font-weight:800;color:var(--text);" id="resSsl">—</div>
+          </div>
+          <div class="source-badge" id="resSource" style="margin-top:8px;">
+            <span>●</span> Source code scanned
+          </div>
+        </div>
+      </div>
+
+      <div class="file-type-header" style="margin-top:16px;">🪵 Weaknesses &amp; recommended fixes</div>
+      <div id="weaknessList"></div>
+    </div>
+  </div>
+
+  <!-- Recent scans -->
+  <div class="card mt-4">
+    <div class="card-header"><h3>📊 Recent scans</h3></div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Target</th><th>Risk</th><th>Score</th><th>SSL</th><th>Scanned</th></tr>
+          </thead>
+          <tbody>
+            {% for s in scans %}
+            <tr>
+              <td><span class="mono small">{{ s.target_url }}</span></td>
+              <td><span class="badge {% if s.risk_level=='High' %}badge-high{% elif s.risk_level=='Medium' %}badge-medium{% else %}badge-low{% endif %}">{{ s.risk_level }}</span></td>
+              <td>{{ s.headers_score }}</td>
+              <td>{{ 'Yes' if s.ssl_valid else 'No' }}</td>
+              <td><span class="small">{{ s.created_at[:16] }}</span></td>
+            </tr>
+            {% endfor %}
+            {% if not scans %}
+            <tr><td colspan="5" class="text-center small" style="color:var(--muted);">No scans yet.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const scanForm = document.getElementById('scanForm');
+const scanBtn = document.getElementById('scanBtn');
+const scanStatus = document.getElementById('scanStatus');
+const scanResult = document.getElementById('scanResult');
+const scanResultPanel = document.getElementById('scanResultPanel');
+const weaknessList = document.getElementById('weaknessList');
+
+scanForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  scanBtn.disabled = true;
+  scanBtn.textContent = 'Scanning source…';
+  scanStatus.innerHTML = '';
+  scanResult.classList.add('hidden');
+  scanResultPanel.classList.add('hidden');
+
+  const formData = new FormData(scanForm);
+  try {
+    const res = await fetch('/api/scan_website', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Scan failed');
+
+    let riskClass = 'badge-low', riskColor = 'var(--success)';
+    if (data.risk_level === 'High') { riskClass = 'badge-high'; riskColor = 'var(--danger)'; }
+    else if (data.risk_level === 'Medium') { riskClass = 'badge-medium'; riskColor = 'var(--warning)'; }
+
+    document.getElementById('resTarget').textContent = data.target_url;
+    document.getElementById('resRisk').textContent = data.risk_level;
+    document.getElementById('resRisk').style.color = riskColor;
+    document.getElementById('resScore').textContent = data.score + '/100';
+    document.getElementById('resSsl').textContent = data.ssl_valid ? 'Yes' : 'No';
+    document.getElementById('resSource').textContent = data.source_scanned ? '● Source code scanned' : '○ Source not available';
+
+    scanResult.innerHTML = `
+      <div class="alert alert-info">
+        <strong>Target:</strong> ${escapeHtml(data.target_url)} &nbsp;
+        <strong>Risk:</strong> <span class="badge ${riskClass}">${data.risk_level}</span> &nbsp;
+        <strong>Score:</strong> ${data.score}/100 &nbsp;
+        <strong>Weaknesses:</strong> ${data.weaknesses ? data.weaknesses.length : 0}
+      </div>
+    `;
+    scanResult.classList.remove('hidden');
+
+    if (data.weaknesses && data.weaknesses.length) {
+      scanResultPanel.classList.remove('hidden');
+      weaknessList.innerHTML = data.weaknesses.map(w => `
+        <div class="weakness-item">
+          <div class="head">
+            <div class="title">${escapeHtml(w.title)}</div>
+            <span class="badge ${w.severity==='Critical'?'badge-high':w.severity==='High'?'badge-high':w.severity==='Medium'?'badge-medium':'badge-low'}">${w.severity}</span>
+          </div>
+          <div class="desc">${escapeHtml(w.description)}</div>
+          <div class="fix"><strong>Fix:</strong> ${escapeHtml(w.fix)} <span class="small">(${w.cwe})</span></div>
+          ${w.snippet ? `<div style="margin-top:6px;font-size:0.78rem;color:var(--muted);background:#0a0c12;padding:6px 10px;border-radius:6px;">Matched: "${escapeHtml(w.snippet)}"</div>` : ''}
+        </div>
+      `).join('');
+    } else {
+      scanResultPanel.classList.remove('hidden');
+      weaknessList.innerHTML = `<div class="alert alert-success">✅ No significant weaknesses found in the source code.</div>`;
+    }
+
+    scanResultPanel.scrollIntoView({ behavior: 'smooth' });
+  } catch (err) {
+    scanStatus.innerHTML = `<div class="alert alert-danger">❌ ${err.message}</div>`;
+  } finally {
+    scanBtn.disabled = false;
+    scanBtn.textContent = 'Start Deep Scan';
+  }
+});
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,183 @@
+# Dataset registry. Entries are metadata only until a source- and license-
+# compliant acquisition is performed. No dataset is bundled with this project.
+digital_evidence:
+  - dataset_id: casia-v2
+    name: CASIA v2.0 Image Tampering Detection Evaluation Database
+    official_source: https://www.researchgate.net/publication/221259496_A_Survey_of_Image_Tampering_and_its_Detection
+    access_instructions: Obtain the research dataset from its official academic distributor; do not mirror or redistribute it without permission.
+    license: Research access terms must be confirmed with the distributor.
+    version: v2.0
+    expected_format: JPEG images plus authentic/tampered labels
+    raw_path: datasets/raw/digital_evidence/casia-v2
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: columbia-splicing
+    name: Columbia Image Splicing Dataset
+    official_source: https://www.ee.columbia.edu/ln/dvmm/downloads/AuthSplicedDataSet/AuthSplicedDataSet.htm
+    access_instructions: Download from Columbia University under the published terms.
+    license: Dataset terms apply.
+    version: published
+    expected_format: JPEG images and masks
+    raw_path: datasets/raw/digital_evidence/columbia-splicing
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: misd-splicing
+    name: Multiple Image Splicing Dataset (MISD)
+    official_source: https://zenodo.org/records/5525829
+    access_instructions: Download the open Zenodo record and preserve CC BY 4.0 attribution and the accompanying publication citation.
+    license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+    version: published
+    expected_format: JPEG authentic and spliced images with ground-truth masks
+    raw_path: datasets/raw/digital_evidence/misd
+    download_url: https://zenodo.org/api/records/5525829/files/Dataset.zip/content
+    permitted_automated_download: true
+    checksum: 1cebdd5f316ab19e444f57d256243359b3777889f117f2fad0ef2b523eef51d5
+  - dataset_id: faceforensics-plus-plus
+    name: FaceForensics++
+    official_source: https://github.com/ondyari/FaceForensics
+    access_instructions: Request access and follow the official research terms before downloading.
+    license: Official research terms; access controlled.
+    version: published
+    expected_format: Video files and manipulation labels
+    raw_path: datasets/raw/digital_evidence/faceforensics-plus-plus
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: dfdc
+    name: Deepfake Detection Challenge Dataset
+    official_source: https://www.kaggle.com/c/deepfake-detection-challenge/data
+    access_instructions: Use the official Kaggle account and competition terms; do not automate around access controls.
+    license: Kaggle competition terms.
+    version: competition release
+    expected_format: Video files and metadata
+    raw_path: datasets/raw/digital_evidence/dfdc
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+
+predictive_maintenance:
+  - dataset_id: uci-ai4i-2020
+    name: AI4I 2020 Predictive Maintenance Dataset
+    official_source: https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+    access_instructions: Download the CSV from the UCI Machine Learning Repository.
+    license: UCI repository terms.
+    version: 2020
+    expected_format: CSV; failure classification labels
+    raw_path: datasets/raw/predictive_maintenance/uci-ai4i-2020
+    download_url: https://archive.ics.uci.edu/static/public/601/ai4i%2B2020%2Bpredictive%2Bmaintenance%2Bdataset.zip
+    permitted_automated_download: true
+    checksum: f601f14294bcf190f9d720676b7f0aea46a26cde9ab8ebc7b4f8174d9d26b252
+  - dataset_id: uci-metropt-3
+    name: MetroPT-3 Dataset
+    official_source: https://archive.ics.uci.edu/dataset/791/metropt%203%20dataset
+    access_instructions: Download the official UCI archive and preserve the CC BY 4.0 attribution and failure-report provenance.
+    license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+    version: published
+    expected_format: CSV time series with timestamp and compressor sensors; failure intervals documented by UCI
+    raw_path: datasets/raw/predictive_maintenance/uci-metropt-3
+    download_url: https://archive.ics.uci.edu/static/public/791/metropt%2B3%2Bdataset.zip
+    permitted_automated_download: true
+    checksum: aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a
+  - dataset_id: nasa-cmapss
+    name: NASA C-MAPSS
+    official_source: https://zenodo.org/records/15346912
+    access_instructions: Use the NASA-authored Zenodo record for the standard CMAPSSData.zip archive and preserve the NASA PCoE citation.
+    license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+    version: published
+    expected_format: Engine-unit time series; train/test/RUL files
+    raw_path: datasets/raw/predictive_maintenance/nasa-cmapss
+    download_url: https://zenodo.org/api/records/15346912/files/CMAPSSData.zip/content
+    permitted_automated_download: true
+    checksum: 74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f
+  - dataset_id: nasa-ncmapss
+    name: NASA N-CMAPSS
+    official_source: https://www.nasa.gov/intelligent-systems-division/
+    access_instructions: Follow NASA's official prognostics repository instructions; verify current access terms.
+    license: NASA data terms.
+    version: published
+    expected_format: HDF5 engine degradation time series
+    raw_path: datasets/raw/predictive_maintenance/nasa-ncmapss
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: ims-bearing
+    name: IMS Bearing Dataset
+    official_source: https://ti.arc.nasa.gov/tech/dash/groups/pcoe/prognostic-data-repository/
+    access_instructions: Obtain the bearing run-to-failure data from NASA's Prognostics Data Repository.
+    license: NASA data terms.
+    version: published
+    expected_format: Bearing vibration time series
+    raw_path: datasets/raw/predictive_maintenance/ims-bearing
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: cwru-bearing
+    name: Case Western Reserve University Bearing Data Center
+    official_source: https://engineering.case.edu/bearingdatacenter
+    access_instructions: Download bearing condition data from the university data center under its terms.
+    license: University dataset terms.
+    version: published
+    expected_format: Vibration time series and fault labels
+    raw_path: datasets/raw/predictive_maintenance/cwru-bearing
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+
+cybersecurity:
+  - dataset_id: uci-phishing-websites
+    name: UCI Phishing Websites
+    official_source: https://archive.ics.uci.edu/dataset/327/phishing+websites
+    access_instructions: Download the UCI dataset and retain its feature/label documentation.
+    license: UCI repository terms.
+    version: published
+    expected_format: Tabular features with phishing labels
+    raw_path: datasets/raw/cybersecurity/uci-phishing-websites
+    download_url: https://archive.ics.uci.edu/static/public/327/phishing%2Bwebsites.zip
+    permitted_automated_download: true
+    checksum: 514f582cb44cba17251baf1d59f64cddff16efa2b644d091ce8d2a1e8d492940
+  - dataset_id: phishtank
+    name: PhishTank verified phishing URLs
+    official_source: https://phishtank.org/
+    access_instructions: Use PhishTank's official download/API access and terms; rate-limit clients.
+    license: PhishTank terms.
+    version: retrieved release
+    expected_format: URL feed with verification metadata
+    raw_path: datasets/raw/cybersecurity/phishtank
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: urlhaus
+    name: URLhaus malware URL intelligence
+    official_source: https://urlhaus.abuse.ch/
+    access_instructions: Use the official feed/API and attribution requirements.
+    license: URLhaus terms.
+    version: retrieved release
+    expected_format: Malware URL feed
+    raw_path: datasets/raw/cybersecurity/urlhaus
+    download_url: null
+    permitted_automated_download: false
+    checksum: null
+  - dataset_id: credit-card-fraud
+    name: Credit Card Fraud Detection dataset
+    official_source: https://zenodo.org/records/7395559
+    access_instructions: Use the open Zenodo record, cite the original ULB/Kaggle provenance, and preserve the CC BY 4.0 license.
+    license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+    version: published
+    expected_format: Highly imbalanced transaction CSV
+    raw_path: datasets/raw/cybersecurity/credit-card-fraud
+    download_url: https://zenodo.org/api/records/7395559/files/creditcard.csv/content
+    permitted_automated_download: true
+    checksum: 76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89
+  - dataset_id: ieee-cis-fraud
+    name: IEEE-CIS Fraud Detection
+    official_source: https://www.kaggle.com/c/ieee-fraud-detection/data
+    access_instructions: Use the official Kaggle competition account and terms.
+    license: Kaggle competition terms.
+    version: competition release
+    expected_format: Transaction and identity CSV tables
+    raw_path: datasets/raw/cybersecurity/ieee-cis-fraud
+    download_url: null
+    permitted_automated_download: false
+    checksum: null

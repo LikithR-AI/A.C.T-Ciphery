@@ -1,0 +1,181 @@
+[
+  {
+    "dataset_id": "casia-v2",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "columbia-splicing",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "misd-splicing",
+    "exists": true,
+    "file_count": 1968,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/digital_evidence/misd/Dataset/README .txt",
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "faceforensics-plus-plus",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "dfdc",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "uci-ai4i-2020",
+    "exists": true,
+    "file_count": 3,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/predictive_maintenance/uci-ai4i-2020/ai4i2020.csv",
+    "csv_columns": [
+      "\ufeffUDI",
+      "Product ID",
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Machine failure",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  {
+    "dataset_id": "uci-metropt-3",
+    "exists": true,
+    "file_count": 4,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/predictive_maintenance/uci-metropt-3/MetroPT3(AirCompressor).csv",
+    "csv_columns": [
+      "",
+      "timestamp",
+      "TP2",
+      "TP3",
+      "H1",
+      "DV_pressure",
+      "Reservoirs",
+      "Oil_temperature",
+      "Motor_current",
+      "COMP",
+      "DV_eletric",
+      "Towers",
+      "MPG",
+      "LPS",
+      "Pressure_switch",
+      "Oil_level",
+      "Caudal_impulses"
+    ]
+  },
+  {
+    "dataset_id": "nasa-cmapss",
+    "exists": true,
+    "file_count": 17,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/predictive_maintenance/nasa-cmapss/RUL_FD001.txt",
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "nasa-ncmapss",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "ims-bearing",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "cwru-bearing",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "uci-phishing-websites",
+    "exists": true,
+    "file_count": 5,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/cybersecurity/uci-phishing-websites/Training Dataset.arff",
+    "csv_columns": [
+      "@relation phishing"
+    ]
+  },
+  {
+    "dataset_id": "phishtank",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "urlhaus",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  },
+  {
+    "dataset_id": "credit-card-fraud",
+    "exists": true,
+    "file_count": 3,
+    "sample": "/home/likes/Downloads/ACT_Forensics/datasets/raw/cybersecurity/credit-card-fraud/creditcard.csv",
+    "csv_columns": [
+      "Time",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount",
+      "Class"
+    ]
+  },
+  {
+    "dataset_id": "ieee-cis-fraud",
+    "exists": false,
+    "file_count": 0,
+    "sample": null,
+    "csv_columns": []
+  }
+]

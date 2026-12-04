@@ -1,0 +1,11 @@
+# Optional research/training dependencies. Install after requirements.txt when
+# the corresponding datasets and hardware budget are available.
+pandas>=2.2,<4
+scikit-learn>=1.5,<2
+xgboost>=2.1,<4
+joblib>=1.4,<2
+shap>=0.46,<1
+torch>=2.5,<3
+torchvision>=0.20,<1
+opencv-python-headless>=4.10,<5
+mlflow>=2.18,<4
