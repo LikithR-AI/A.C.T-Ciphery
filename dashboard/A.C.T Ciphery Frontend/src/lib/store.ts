@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { CaseFile, EvidenceItem, PostureAnswers, ScanResult, WebsiteAudit } from "./types";
+import type { CaseFile, EvidenceItem, PostureAnswers, ScanResult, ThreatPoint, WebsiteAudit } from "./types";
 import { sha256, uid } from "./hash";
 
 const STORAGE_KEY = "act-forensics.v2";
@@ -150,6 +150,10 @@ export function addScan(caseId: string, scan: ScanResult) {
 
 export function addAudit(caseId: string, audit: WebsiteAudit) {
   updateCase(caseId, (c) => ({ ...c, audits: [audit, ...(c.audits ?? [])].slice(0, 20) }));
+}
+
+export function addThreatPoint(caseId: string, point: Omit<ThreatPoint, "id">) {
+  updateCase(caseId, (c) => ({ ...c, threatPoints: [...(c.threatPoints ?? []), { ...point, id: uid("threat") }] }));
 }
 
 export function setPosture(caseId: string, posture: PostureAnswers) {

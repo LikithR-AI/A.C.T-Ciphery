@@ -91,6 +91,8 @@ def run_analysis(db: Session, evidence: Evidence) -> Evidence:
                 ml_result = predict_classification(db, "digital_evidence_best", extract_image_features(path))
             except Exception as exc:
                 ml_result = {"status": "unavailable", "message": str(exc)}
+            if ml_result.get("status") == "predicted":
+                ml_result["prediction_label"] = "image manipulation or splicing"
             result["ml_prediction"] = ml_result
             result["analysis_basis"] = "legacy_heuristic_plus_registered_model" if ml_result.get("status") == "predicted" else "legacy_heuristic_only"
         evidence.analysis_result = result

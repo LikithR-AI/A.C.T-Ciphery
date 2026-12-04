@@ -1,51 +1,60 @@
-const ELEVEN_KEY = "sk_f4f21d057f1a4eddb9ad603415a8c35193ddcc9699f93bd5";
-const VOICE_ID = "cgSgspJ2msm6clMCkdW9";
+/**
+ * Browser-native voice assistance. No provider key is shipped to the client.
+ * Some browsers load their voice list asynchronously, so speech starts only
+ * after voices are ready or after a short fallback delay.
+ */
+export function canSpeak(): boolean {
+  return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+}
 
-let currentAudio: HTMLAudioElement | null = null;
+export function speak(text: string): Promise<boolean> {
+  const clean = text.replace(/\s+/g, " ").trim().slice(0, 900);
+  if (!clean || !canSpeak()) return Promise.resolve(false);
 
-export async function speak(text: string): Promise<void> {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (!clean) return;
-  if (currentAudio) {
-    try { currentAudio.pause(); } catch { /* ignore */ }
-    currentAudio = null;
-  }
-  try {
-    const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}`, {
-      method: "POST",
-      headers: {
-        "xi-api-key": ELEVEN_KEY,
-        "Content-Type": "application/json",
-        Accept: "audio/mpeg",
-      },
-      body: JSON.stringify({
-        text: clean.slice(0, 900),
-        model_id: "eleven_multilingual_v2",
-        voice_settings: { stability: 0.3, similarity_boost: 0.8, style: 0.5, use_speaker_boost: true },
-      }),
-    });
-    if (!res.ok) throw new Error(`elevenlabs ${res.status}`);
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    currentAudio = audio;
-    audio.onended = () => { URL.revokeObjectURL(url); if (currentAudio === audio) currentAudio = null; };
-    await audio.play();
-  } catch (err) {
-    // Fallback to browser TTS
-    try {
-      if ("speechSynthesis" in window) {
-        const u = new SpeechSynthesisUtterance(clean.slice(0, 900));
-        u.rate = 1.02;
-        u.pitch = 1.0;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(u);
-      }
-    } catch { /* ignore */ }
-  }
+  return new Promise((resolve) => {
+    const synthesis = window.speechSynthesis;
+    const utterance = new SpeechSynthesisUtterance(clean);
+    let started = false;
+    let settled = false;
+    let fallbackTimer: number | undefined;
+
+    const finish = (spoken: boolean) => {
+      if (settled) return;
+      settled = true;
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+      synthesis.removeEventListener("voiceschanged", start);
+      resolve(spoken);
+    };
+
+    const start = () => {
+      if (started || settled) return;
+      started = true;
+      synthesis.removeEventListener("voiceschanged", start);
+      synthesis.cancel();
+      const voices = synthesis.getVoices();
+      const preferred = voices.find((voice) => /^en(-|_|$)/i.test(voice.lang)) ?? voices[0];
+      if (preferred) utterance.voice = preferred;
+      utterance.rate = 1.02;
+      utterance.pitch = 1;
+      utterance.onstart = () => resolve(true);
+      utterance.onend = () => finish(true);
+      utterance.onerror = () => finish(false);
+      // A small delay avoids Chrome/Safari dropping speech immediately after cancel().
+      window.setTimeout(() => {
+        try {
+          synthesis.speak(utterance);
+        } catch {
+          finish(false);
+        }
+      }, 45);
+    };
+
+    synthesis.addEventListener("voiceschanged", start, { once: true });
+    fallbackTimer = window.setTimeout(start, 180);
+    if (synthesis.getVoices().length > 0) start();
+  });
 }
 
 export function stopSpeak() {
-  if (currentAudio) { try { currentAudio.pause(); } catch { /* ignore */ } currentAudio = null; }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  if (canSpeak()) window.speechSynthesis.cancel();
 }

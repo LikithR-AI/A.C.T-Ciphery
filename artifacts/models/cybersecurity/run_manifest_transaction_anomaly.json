@@ -1,0 +1,68 @@
+{
+  "model_id": "transaction_anomaly",
+  "module": "cybersecurity",
+  "task": "transaction_anomaly_detection",
+  "algorithm": "isolation_forest",
+  "features": [
+    "Time",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "artifact_path": "artifacts/models/cybersecurity/transaction_anomaly.joblib",
+  "dataset_id": "credit-card-fraud",
+  "dataset_version": "published",
+  "score_semantics": "IsolationForest decision score; not a calibrated fraud probability.",
+  "metrics": {
+    "accuracy": 0.9633088725817212,
+    "precision": 0.02810304449648712,
+    "recall": 0.8,
+    "f1": 0.05429864253393665,
+    "confusion_matrix": [
+      [
+        54812,
+        2075
+      ],
+      [
+        15,
+        60
+      ]
+    ],
+    "false_positive_rate": 0.03647582048622708,
+    "support": {
+      "negative": 56887,
+      "positive": 75
+    },
+    "roc_auc": 0.950139750733911,
+    "pr_auc": 0.04044866877008339
+  },
+  "train_rows": 227845,
+  "test_rows": 56962,
+  "split_strategy": "chronological holdout; labels used only for evaluation"
+}

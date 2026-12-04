@@ -17,10 +17,14 @@ It serves `http://127.0.0.1:8000/api/v1/`; interactive API documentation is
 available at `/docs`. The old Flask UI remains available with `python run.py`
 on port 5000 and is deliberately not a dependency of the new dashboard.
 
-The first account can be created with `POST /api/v1/auth/register` while the
-backend database is empty. Thereafter use `/auth/login`. Evidence uploads,
+The first account created with `POST /api/v1/auth/register` becomes the local
+administrator; later sign-ups receive consumer access. The dashboard exposes
+both registration and login through one backend-authenticated screen. Evidence uploads,
 predictions, reports, datasets, and models require authentication; training
 requires an administrator or researcher role.
+
+Production deployment instructions for Vercel, the FastAPI service, PostgreSQL,
+and Supabase Storage are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 Install the optional research stack only when datasets are available:
 

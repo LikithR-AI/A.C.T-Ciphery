@@ -2,31 +2,86 @@ import { useEffect, useState } from "react";
 import { addTxn, getTxns, subscribeBank, updateTxnStatus, BANKS } from "../lib/bank";
 import { BANK_DEMOS } from "../lib/demos";
 import { speak } from "../lib/voice";
+import { createBankTransaction, listBankTransactions, updateBankTransactionStatus } from "../lib/api";
+import { loadSession } from "../lib/auth";
+import type { BackendBankTransaction } from "../lib/api";
+import type { BankTxn } from "../lib/bank";
+
+function localTransaction(item: BackendBankTransaction): BankTxn {
+  return { id: String(item.id), txnId: item.txn_id, amount: item.amount, beneficiary: item.beneficiary, account: item.account, ifsc: item.ifsc, status: item.status, createdAt: item.created_at, note: item.note ?? undefined };
+}
 
 export function BankPortal({ isAdmin }: { isAdmin: boolean }) {
   const [txns, setTxns] = useState(getTxns());
+  const [backendError, setBackendError] = useState<string | null>(null);
   const [form, setForm] = useState({ txnId: "", amount: 100, beneficiary: "", account: "", ifsc: "SBIN0001234", status: "completed" as "completed" | "pending" | "failed", bank: "State Bank of India" });
 
-  useEffect(() => { const unsub = subscribeBank(() => setTxns(getTxns())); return () => { unsub(); }; }, []);
+  useEffect(() => {
+    const unsub = subscribeBank(() => setTxns(getTxns()));
+    const session = loadSession();
+    if (session?.token) {
+      void listBankTransactions(session.token)
+        .then((response) => setTxns(response.transactions.map(localTransaction)))
+        .catch((error) => setBackendError(String(error)));
+    }
+    return () => { unsub(); };
+  }, []);
 
-  const add = (e: React.FormEvent) => {
+  const add = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.txnId.trim() || !form.beneficiary.trim()) { alert("Txn ID and beneficiary required"); return; }
     if (getTxns().some((t) => t.txnId.trim().toUpperCase() === form.txnId.trim().toUpperCase())) {
       alert("That transaction ID already exists.");
       return;
     }
-    addTxn({ txnId: form.txnId, amount: form.amount, beneficiary: form.beneficiary, account: form.account, ifsc: form.ifsc, status: form.status });
+    const session = loadSession();
+    if (session?.token) {
+      try {
+        const response = await createBankTransaction(session.token, {
+          txn_id: form.txnId,
+          amount: form.amount,
+          beneficiary: form.beneficiary,
+          account: form.account,
+          ifsc: form.ifsc,
+          bank_name: form.bank,
+          status: form.status,
+        });
+        setTxns((previous) => [localTransaction(response.transaction), ...previous.filter((item) => item.txnId !== response.transaction.txn_id)]);
+      } catch (error) {
+        setBackendError(String(error));
+        return;
+      }
+    } else {
+      addTxn({ txnId: form.txnId, amount: form.amount, beneficiary: form.beneficiary, account: form.account, ifsc: form.ifsc, status: form.status });
+    }
     setForm({ txnId: "", amount: 100, beneficiary: "", account: "", ifsc: "SBIN0001234", status: "completed", bank: "State Bank of India" });
     speak("Transaction added to bank database.");
   };
 
-  const addDemo = (demo: (typeof BANK_DEMOS)[number]) => {
+  const addDemo = async (demo: (typeof BANK_DEMOS)[number]) => {
     if (getTxns().some((t) => t.txnId === demo.txnId)) {
       speak("That demo transaction is already in the bank database.");
       return;
     }
-    addTxn({
+    const session = loadSession();
+    if (session?.token) {
+      try {
+        const response = await createBankTransaction(session.token, {
+          txn_id: demo.txnId,
+          amount: demo.amount,
+          beneficiary: demo.beneficiary,
+          account: demo.account,
+          ifsc: demo.ifsc,
+          bank_name: "Development bank record",
+          status: demo.status,
+          note: demo.note,
+        });
+        setTxns((previous) => [localTransaction(response.transaction), ...previous.filter((item) => item.txnId !== response.transaction.txn_id)]);
+      } catch (error) {
+        setBackendError(String(error));
+        return;
+      }
+    } else addTxn({
       txnId: demo.txnId,
       amount: demo.amount,
       beneficiary: demo.beneficiary,
@@ -72,7 +127,7 @@ export function BankPortal({ isAdmin }: { isAdmin: boolean }) {
               type="button"
               className={`btn btn-sm ${demo.kind === "good" ? "btn-ok" : "btn-danger"}`}
               title={demo.note}
-              onClick={() => addDemo(demo)}
+              onClick={() => void addDemo(demo)}
             >
               {demo.label}
             </button>
@@ -84,7 +139,7 @@ export function BankPortal({ isAdmin }: { isAdmin: boolean }) {
       </section>
 
       <section className="card card-pad">
-        <form className="grid-2" onSubmit={add}>
+        <form className="grid-2" onSubmit={(event) => void add(event)}>
           <div className="field"><span>Txn ID</span><input className="input" value={form.txnId} onChange={(e) => setForm({ ...form, txnId: e.target.value })} /></div>
           <div className="field"><span>Amount</span><input className="input" type="number" value={form.amount} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} /></div>
           <div className="field"><span>Beneficiary</span><input className="input" value={form.beneficiary} onChange={(e) => setForm({ ...form, beneficiary: e.target.value })} /></div>
@@ -116,12 +171,20 @@ export function BankPortal({ isAdmin }: { isAdmin: boolean }) {
             {txns.map((t) => (
               <tr key={t.id}>
                 <td className="mono">{t.txnId}</td><td>{t.amount}</td><td>{t.beneficiary}</td><td>{t.status}</td><td>{t.ifsc?.slice(0, 4)}</td>
-                <td><button className="btn btn-sm" onClick={() => updateTxnStatus(t.id, t.status === "completed" ? "failed" : "completed")}>Toggle</button></td>
+                <td><button className="btn btn-sm" onClick={() => {
+                  const next = t.status === "completed" ? "failed" : "completed";
+                  const session = loadSession();
+                  if (session?.token) void updateBankTransactionStatus(session.token, t.txnId, next).then((response) => {
+                    if (response.transaction) setTxns((previous) => previous.map((item) => item.txnId === t.txnId ? localTransaction(response.transaction!) : item));
+                  }).catch((error) => setBackendError(String(error)));
+                  else updateTxnStatus(t.id, next);
+                }}>Toggle</button></td>
               </tr>
             ))}
           </tbody>
         </table>
       </section>
+      {backendError && <div className="notice notice-risk"><b>Backend bank database error</b><span>{backendError}</span></div>}
     </div>
   );
 }

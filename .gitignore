@@ -29,3 +29,29 @@ datasets/external/*
 # Keep directory placeholders and source documentation
 !.gitkeep
 !*/.gitkeep
+
+# Ship only validated production artifacts; large candidate and research files
+# remain ignored. These files must be reviewed and committed before deployment.
+!artifacts/models/
+!artifacts/models/cybersecurity/
+artifacts/models/cybersecurity/*
+!artifacts/models/cybersecurity/phishing_url_best.joblib
+!artifacts/models/cybersecurity/transaction_fraud_best.joblib
+!artifacts/models/cybersecurity/transaction_anomaly.joblib
+!artifacts/models/cybersecurity/run_manifest.json
+!artifacts/models/cybersecurity/run_manifest_phishing_deployment.json
+!artifacts/models/cybersecurity/run_manifest_transaction_anomaly.json
+!artifacts/models/digital_evidence/
+artifacts/models/digital_evidence/*
+!artifacts/models/digital_evidence/digital_evidence_best.joblib
+!artifacts/models/digital_evidence/run_manifest.json
+!artifacts/models/predictive_maintenance/
+artifacts/models/predictive_maintenance/*
+!artifacts/models/predictive_maintenance/maintenance_failure_best.joblib
+!artifacts/models/predictive_maintenance/isolation_forest.joblib
+!artifacts/models/predictive_maintenance/metropt_failure_best.joblib
+!artifacts/models/predictive_maintenance/maintenance_rul_best.joblib
+!artifacts/models/predictive_maintenance/run_manifest.json
+!artifacts/models/predictive_maintenance/run_manifest_anomaly.json
+!artifacts/models/predictive_maintenance/run_manifest_metropt.json
+!artifacts/models/predictive_maintenance/run_manifest_rul.json

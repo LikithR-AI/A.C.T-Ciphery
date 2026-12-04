@@ -9,8 +9,9 @@ import { analyzeImageRegion } from "../lib/image";
 import { analyzeQuotedPortion } from "../lib/text";
 import { downloadText, formatBytes, formatDate, uid } from "../lib/hash";
 import { Empty, Icon, ScoreRing, kindIcon, scoreColor } from "../components/ui";
-import { analyzeEvidence, uploadEvidence } from "../lib/api";
+import { analyzeEvidence, generateBackendReport, uploadEvidence } from "../lib/api";
 import { loadSession } from "../lib/auth";
+import { ReadableBackendResult } from "../components/ReadableBackendResult";
 
 /* ------------------------------ sections ------------------------------ */
 
@@ -168,6 +169,12 @@ export function EvidenceLab({ focusId, onConsumed }: { focusId: string | null; o
                 result: analysed.analysis_result,
               },
             });
+            try {
+              const report = await generateBackendReport(session.token, `${caseFile.name} — evidence update`);
+              updateEvidence(caseFile.id, item.id, { backendReportId: report.report_id });
+            } catch {
+              // Evidence analysis remains successful if report persistence is temporarily unavailable.
+            }
             setUploading((prev) => prev.map((u) => (u.name === file.name ? { ...u, pct: 100, msg: "Analysed + synced" } : u)));
           } catch (backendError) {
             setUploading((prev) => prev.map((u) => (u.name === file.name ? { ...u, pct: 100, msg: `Local analysis complete · backend sync failed: ${String(backendError)}` } : u)));
@@ -317,7 +324,7 @@ export function EvidenceLab({ focusId, onConsumed }: { focusId: string | null; o
         <span>
           Drop {section.key === "all" ? "files" : section.label.toLowerCase()} here, or click to browse
         </span>
-        <em>{section.formats} · analysed locally, nothing is uploaded anywhere</em>
+          <em>{section.formats} · analysed locally{loadSession()?.token ? " and synchronised to the authenticated backend" : "; no upload until you sign in"}</em>
       </div>
 
       {uploading.length > 0 && (
@@ -460,6 +467,7 @@ function ExhibitWorkspace({
         </div>
         <span className={`ws-pill tone-${tone}`}>{item.analysis.verdict}</span>
         {item.backendEvidenceId && <span className="chip chip-cyan">Backend evidence synced</span>}
+        {item.backendReportId && <span className="chip">Report {item.backendReportId}</span>}
         <button
           className="btn btn-sm"
           type="button"
@@ -520,9 +528,9 @@ function ExhibitWorkspace({
                 Status: {item.backendAnalysis.status}. The backend result is additive to the local forensic analysis.
               </p>
               {item.backendAnalysis.result && (
-                <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", marginTop: 8, fontSize: 10 }}>
-                  {JSON.stringify(item.backendAnalysis.result, null, 2)}
-                </pre>
+                <div style={{ marginTop: 12 }}>
+                  <ReadableBackendResult value={item.backendAnalysis.result} title="Backend findings" />
+                </div>
               )}
             </div>
           )}

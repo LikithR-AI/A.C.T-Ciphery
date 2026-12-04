@@ -1,0 +1,154 @@
+{
+  "model_id": "maintenance_rul_lstm",
+  "module": "predictive_maintenance",
+  "task": "remaining_useful_life",
+  "algorithm": "lstm",
+  "dataset_id": "nasa-cmapss",
+  "dataset_version": "published",
+  "artifact_path": "artifacts/models/predictive_maintenance/maintenance_rul_lstm.pt",
+  "feature_schema": [
+    "setting_1",
+    "setting_2",
+    "setting_3",
+    "sensor_1",
+    "sensor_2",
+    "sensor_3",
+    "sensor_4",
+    "sensor_5",
+    "sensor_6",
+    "sensor_7",
+    "sensor_8",
+    "sensor_9",
+    "sensor_10",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_16",
+    "sensor_17",
+    "sensor_18",
+    "sensor_19",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "metrics": {
+    "mae": 31.45892317271769,
+    "rmse": 48.26169516776177,
+    "r2": 0.5939104528312669,
+    "nasa_score": 183523994756.20615,
+    "model": "lstm",
+    "train_windows": 112586,
+    "test_windows": 27212,
+    "train_units": 567,
+    "test_units": 142
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 14724.147723445161,
+      "validation_loss": 11071.823065254459
+    },
+    {
+      "epoch": 2,
+      "train_loss": 10114.387088016327,
+      "validation_loss": 7694.068251457212
+    },
+    {
+      "epoch": 3,
+      "train_loss": 7315.223873149609,
+      "validation_loss": 5978.606199758136
+    },
+    {
+      "epoch": 4,
+      "train_loss": 6153.128716993634,
+      "validation_loss": 5568.863416899705
+    },
+    {
+      "epoch": 5,
+      "train_loss": 5224.227216392496,
+      "validation_loss": 4173.726130548173
+    },
+    {
+      "epoch": 6,
+      "train_loss": 4497.564931162345,
+      "validation_loss": 3936.2978591437795
+    },
+    {
+      "epoch": 7,
+      "train_loss": 4383.350396559699,
+      "validation_loss": 3912.305761031456
+    },
+    {
+      "epoch": 8,
+      "train_loss": 4242.052712343231,
+      "validation_loss": 3737.1718832448764
+    },
+    {
+      "epoch": 9,
+      "train_loss": 4131.386778274809,
+      "validation_loss": 3617.605111536475
+    },
+    {
+      "epoch": 10,
+      "train_loss": 4001.6674431708734,
+      "validation_loss": 3552.4797496457645
+    },
+    {
+      "epoch": 11,
+      "train_loss": 3852.403820902049,
+      "validation_loss": 3377.789462121752
+    },
+    {
+      "epoch": 12,
+      "train_loss": 3705.44619340212,
+      "validation_loss": 3228.496608259742
+    },
+    {
+      "epoch": 13,
+      "train_loss": 3546.674082227628,
+      "validation_loss": 3204.6237280915198
+    },
+    {
+      "epoch": 14,
+      "train_loss": 3391.83581344119,
+      "validation_loss": 3028.086091746441
+    },
+    {
+      "epoch": 15,
+      "train_loss": 3251.5280233953795,
+      "validation_loss": 2912.275488054834
+    },
+    {
+      "epoch": 16,
+      "train_loss": 3099.4874358892866,
+      "validation_loss": 2766.985451241902
+    },
+    {
+      "epoch": 17,
+      "train_loss": 2963.1183415787086,
+      "validation_loss": 2650.893620826618
+    },
+    {
+      "epoch": 18,
+      "train_loss": 2839.940635298551,
+      "validation_loss": 2537.7728829085127
+    },
+    {
+      "epoch": 19,
+      "train_loss": 2733.5043796554687,
+      "validation_loss": 2519.4755189886055
+    },
+    {
+      "epoch": 20,
+      "train_loss": 2613.368296977387,
+      "validation_loss": 2329.19122046596
+    }
+  ],
+  "device": "cpu",
+  "sequence_length": 30,
+  "split_strategy": "engine-level GroupShuffleSplit",
+  "registerable": false,
+  "registration_note": "PyTorch sequence checkpoint; use the LSTM-specific runtime path rather than tabular joblib inference.",
+  "limitations": "Research baseline; PyTorch checkpoint requires the matching model/runtime and independent validation."
+}

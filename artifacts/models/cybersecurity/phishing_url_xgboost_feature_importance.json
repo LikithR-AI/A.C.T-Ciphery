@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "SSLfinal_State",
+    "importance": 0.3145945966243744
+  },
+  {
+    "feature": "URL_of_Anchor",
+    "importance": 0.1917898803949356
+  },
+  {
+    "feature": "Prefix_Suffix",
+    "importance": 0.09738720208406448
+  },
+  {
+    "feature": "SFH",
+    "importance": 0.03690808638930321
+  },
+  {
+    "feature": "Links_in_tags",
+    "importance": 0.032088231295347214
+  },
+  {
+    "feature": "web_traffic",
+    "importance": 0.027476882562041283
+  },
+  {
+    "feature": "having_Sub_Domain",
+    "importance": 0.02488470822572708
+  },
+  {
+    "feature": "Domain_registeration_length",
+    "importance": 0.020974881947040558
+  },
+  {
+    "feature": "Google_Index",
+    "importance": 0.01724220998585224
+  },
+  {
+    "feature": "Request_URL",
+    "importance": 0.015103521756827831
+  },
+  {
+    "feature": "Shortining_Service",
+    "importance": 0.01443283911794424
+  },
+  {
+    "feature": "double_slash_redirecting",
+    "importance": 0.014356426894664764
+  },
+  {
+    "feature": "having_IP_Address",
+    "importance": 0.013952812179923058
+  },
+  {
+    "feature": "HTTPS_token",
+    "importance": 0.013273704797029495
+  },
+  {
+    "feature": "Links_pointing_to_page",
+    "importance": 0.013269382528960705
+  },
+  {
+    "feature": "Page_Rank",
+    "importance": 0.012435116805136204
+  },
+  {
+    "feature": "Iframe",
+    "importance": 0.012371577322483063
+  },
+  {
+    "feature": "Favicon",
+    "importance": 0.012325032614171505
+  },
+  {
+    "feature": "DNSRecord",
+    "importance": 0.011763897724449635
+  },
+  {
+    "feature": "Abnormal_URL",
+    "importance": 0.011610366404056549
+  },
+  {
+    "feature": "age_of_domain",
+    "importance": 0.011256237514317036
+  },
+  {
+    "feature": "popUpWidnow",
+    "importance": 0.010245964862406254
+  },
+  {
+    "feature": "Redirect",
+    "importance": 0.010040432214736938
+  },
+  {
+    "feature": "Submitting_to_email",
+    "importance": 0.00985602755099535
+  },
+  {
+    "feature": "on_mouseover",
+    "importance": 0.00939202681183815
+  },
+  {
+    "feature": "port",
+    "importance": 0.009365607984364033
+  },
+  {
+    "feature": "URL_Length",
+    "importance": 0.00915380660444498
+  },
+  {
+    "feature": "RightClick",
+    "importance": 0.008351683616638184
+  },
+  {
+    "feature": "Statistical_report",
+    "importance": 0.0073805456049740314
+  },
+  {
+    "feature": "having_At_Symbol",
+    "importance": 0.00671633193269372
+  }
+]

@@ -85,7 +85,18 @@ export function buildThreatGraph(caseFile: CaseFile, includeEvidence = true): Th
   addEdge("asset_db", "impact_custody", 0.5);
 
   const scans: ScanResult[] = caseFile.scans;
-  const allFindings = scans.flatMap((s) => s.findings.map((f) => ({ ...f, scanId: s.id })));
+  const scanFindings = scans.flatMap((s) => s.findings.map((f) => ({ ...f, scanId: s.id })));
+  const websiteFindings = (caseFile.audits ?? []).flatMap((audit) => audit.findings.map((f) => ({
+    ...f,
+    id: `${audit.id}-${f.id}`,
+    category: f.category,
+    location: audit.host,
+    snippet: f.evidence,
+    confidence: 70,
+    weight: severityValue(f.severity),
+    scanId: audit.id,
+  })));
+  const allFindings = [...scanFindings, ...websiteFindings];
   const top = [...allFindings].sort((a, b) => severityValue(b.severity) - severityValue(a.severity)).slice(0, 8);
 
   for (const finding of top) {
@@ -172,7 +183,7 @@ export function buildThreatGraph(caseFile: CaseFile, includeEvidence = true): Th
     });
 
   if (!ranked.length) {
-    const fallback = scans.flatMap((s) => s.findings).sort((a, b) => severityValue(b.severity) - severityValue(a.severity))[0];
+    const fallback = allFindings.sort((a, b) => severityValue(b.severity) - severityValue(a.severity))[0];
     if (fallback) {
       const weak = nodes.find((n) => n.id === `weak_${fallback.id}`);
       const entry = nodes.find((n) => n.id === (ENTRY[fallback.category] ?? "entry_web"));
@@ -192,7 +203,13 @@ export function buildThreatGraph(caseFile: CaseFile, includeEvidence = true): Th
 }
 
 export function linkSummary(caseFile: CaseFile) {
-  const findings = caseFile.scans.flatMap((s) => s.findings);
+  const findings = [
+    ...caseFile.scans.flatMap((s) => s.findings),
+    ...(caseFile.audits ?? []).flatMap((audit) => audit.findings.map((f) => ({
+      ...f,
+      weight: severityValue(f.severity),
+    }))),
+  ];
   return caseFile.evidence.map((item) => {
     const matched = findings
       .filter((f) => {

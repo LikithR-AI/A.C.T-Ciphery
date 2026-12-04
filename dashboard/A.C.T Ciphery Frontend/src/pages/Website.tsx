@@ -5,6 +5,8 @@ import { auditWebsite, normalizeUrl, SAMPLE_PAGE_HTML } from "../lib/website";
 import { WEBSITE_DEMOS } from "../lib/demos";
 import { formatDate } from "../lib/hash";
 import { Empty, Icon, SeverityBadge } from "../components/ui";
+import { loadSession } from "../lib/auth";
+import { scanWebsiteBackend } from "../lib/api";
 
 const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "info"];
 
@@ -26,10 +28,10 @@ export function WebsiteScanner() {
     setError(null);
     setResult(null);
     try {
-      const audit = await auditWebsite(target, {
-        rawHtml: source,
-        onStep: (m) => setStep(m),
-      });
+      const session = loadSession();
+      const audit = session?.token && !source
+        ? await scanWebsiteBackend(session.token, target)
+        : await auditWebsite(target, { rawHtml: source, onStep: (m) => setStep(m) });
       setResult(audit);
       addAudit(caseFile.id, audit);
       setStep("");

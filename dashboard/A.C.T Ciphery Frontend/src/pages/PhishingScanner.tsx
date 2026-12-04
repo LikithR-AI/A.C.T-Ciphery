@@ -1,9 +1,13 @@
 import { useRef, useState } from "react";
 import { extractUrlFeatures, scoreUrl } from "../lib/bank";
 import { PHISHING_DEMOS } from "../lib/demos";
-import { speak } from "../lib/voice";
-import { analyzeUrl } from "../lib/api";
+import { canSpeak, speak, stopSpeak } from "../lib/voice";
+import { analyzeEvidence, analyzeUrl, uploadEvidence } from "../lib/api";
 import { loadSession } from "../lib/auth";
+import { Icon, ScoreRing } from "../components/ui";
+import { ReadableBackendResult } from "../components/ReadableBackendResult";
+import { analyzeImage } from "../lib/image";
+import type { Analysis } from "../lib/types";
 
 interface ImageInfo {
   name: string;
@@ -32,7 +36,7 @@ function describeImage(info: ImageInfo): string {
     info.contrast > 0.2
       ? "high contrast, consistent with crisp interface text"
       : "lower contrast, consistent with a photo or a heavily compressed capture";
-  return `This ${info.type.replace("image/", "").toUpperCase()} image is ${info.width}×${info.height} pixels (${orientation}), ${formatBytes(info.size)}. Its average brightness is ${Math.round(info.brightness * 100)}% (${tone}), with ${contrast}. A screenshot review looks for the sender name, urgent wording, a visible link or UPI ID, the payment amount, and whether the request matches the bank record. OCR is not enabled in this demo, so paste the link shown in the image into the URL field above and run Analyse URL for the full risk breakdown.`;
+  return `This ${info.type.replace("image/", "").toUpperCase()} image is ${info.width}×${info.height} pixels (${orientation}), ${formatBytes(info.size)}. Its average brightness is ${Math.round(info.brightness * 100)}% (${tone}), with ${contrast}. The authenticated evidence analysis checks provenance, integrity and image manipulation risk. OCR extraction is not claimed; confirm any visible link or payment fields before verification.`;
 }
 
 export function PhishingScanner() {
@@ -42,6 +46,12 @@ export function PhishingScanner() {
   const [imageInfo, setImageInfo] = useState<ImageInfo | null>(null);
   const [backendResult, setBackendResult] = useState<Record<string, unknown> | null>(null);
   const [backendBusy, setBackendBusy] = useState(false);
+  const [backendEvidence, setBackendEvidence] = useState<Record<string, unknown> | null>(null);
+  const [backendImageBusy, setBackendImageBusy] = useState(false);
+  const [imageAnalysis, setImageAnalysis] = useState<Analysis | null>(null);
+  const [imageAnalysisBusy, setImageAnalysisBusy] = useState(false);
+  const [imageAnalysisError, setImageAnalysisError] = useState<string | null>(null);
+  const [voiceState, setVoiceState] = useState<"idle" | "speaking" | "complete" | "unavailable" | "stopped">("idle");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const run = async (target?: string) => {
@@ -55,10 +65,14 @@ export function PhishingScanner() {
     setResult({ score, reasons, features: f });
     const verdict = score >= 70 ? "High risk" : score >= 40 ? "Suspicious" : "Safe looking";
     speak(`URL scan complete. Verdict: ${verdict}. Risk score ${score} out of 100. ${reasons.slice(0, 3).join(". ")}.`);
+    if (loadSession()?.token) void runBackendIndicators(raw);
     setBusy(false);
   };
 
   const readImage = (file: File) => {
+    setImageAnalysis(null);
+    setImageAnalysisError(null);
+    setImageAnalysisBusy(true);
     const preview = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
@@ -68,6 +82,7 @@ export function PhishingScanner() {
       const ctx = canvas.getContext("2d");
       if (!ctx) {
         setImageInfo({ name: file.name, type: file.type, size: file.size, width: img.width, height: img.height, brightness: 0.5, contrast: 0, preview });
+        void analyzeImage(file, file.name).then(setImageAnalysis).catch((error) => setImageAnalysisError(String(error))).finally(() => setImageAnalysisBusy(false));
         return;
       }
       ctx.drawImage(img, 0, 0, 32, 32);
@@ -84,6 +99,11 @@ export function PhishingScanner() {
       const brightness = sum / count;
       const contrast = Math.sqrt(Math.max(0, sumSq / count - brightness * brightness));
       setImageInfo({ name: file.name, type: file.type, size: file.size, width: img.width, height: img.height, brightness, contrast, preview });
+      void analyzeImage(file, file.name).then(setImageAnalysis).catch((error) => setImageAnalysisError(String(error))).finally(() => setImageAnalysisBusy(false));
+    };
+    img.onerror = () => {
+      setImageAnalysisError("The browser could not decode this image.");
+      setImageAnalysisBusy(false);
     };
     img.src = preview;
   };
@@ -91,16 +111,44 @@ export function PhishingScanner() {
   const clearImage = () => {
     if (imageInfo) URL.revokeObjectURL(imageInfo.preview);
     setImageInfo(null);
+    setImageAnalysis(null);
+    setImageAnalysisError(null);
     if (fileInput.current) fileInput.current.value = "";
   };
 
-  const runBackendIndicators = async () => {
+  const syncImageToBackend = async (file: File) => {
     const session = loadSession();
-    if (!session?.token || !url.trim()) return;
+    if (!session?.token) return;
+    setBackendImageBusy(true);
+    try {
+      const registered = await uploadEvidence(session.token, file);
+      const analysed = await analyzeEvidence(session.token, registered.evidence_id);
+      const result = analysed.analysis_result ?? {};
+      setBackendEvidence({ evidence_id: registered.evidence_id, status: analysed.analysis_status, result });
+      const ml = (result as { ml_prediction?: { predicted_class?: number; positive_probability?: number; status?: string } }).ml_prediction;
+      const summary = ml?.status === "predicted"
+        ? `Backend evidence analysis complete. The registered image model estimates ${(Number(ml.positive_probability ?? 0) * 100).toFixed(1)} percent manipulation probability.`
+        : "Backend evidence analysis complete. The deterministic provenance and integrity checks are available in the evidence record.";
+      speak(summary);
+    } catch (err) {
+      setBackendEvidence({ status: "unavailable", message: String(err) });
+    } finally {
+      setBackendImageBusy(false);
+    }
+  };
+
+  const runBackendIndicators = async (target = url.trim()) => {
+    const session = loadSession();
+    if (!session?.token || !target) return;
     setBackendBusy(true);
     try {
-      const response = await analyzeUrl(session.token, url.trim());
+      const response = await analyzeUrl(session.token, target);
       setBackendResult(response);
+      const indicators = response.result?.indicators as Record<string, unknown> | undefined;
+      const indicatorText = indicators
+        ? Object.entries(indicators).filter(([, value]) => value === true).map(([key]) => key.replaceAll("_", " ")).join(", ")
+        : "no additional indicator flags";
+      speak(`Backend URL analysis complete. ${indicatorText || "No additional indicator flags"}.`);
     } catch (err) {
       setBackendResult({ status: "unavailable", message: String(err) });
     } finally {
@@ -110,6 +158,21 @@ export function PhishingScanner() {
 
   const verdict = result ? (result.score >= 70 ? "HIGH RISK" : result.score >= 40 ? "SUSPICIOUS" : "SAFE-LOOKING") : null;
   const tone = result ? (result.score >= 70 ? "danger" : result.score >= 40 ? "warn" : "ok") : "ok";
+  const readResultAloud = () => {
+    if (!result) return;
+    if (!canSpeak()) {
+      setVoiceState("unavailable");
+      return;
+    }
+    const summary = result.score >= 70
+      ? "This link has strong phishing indicators. Do not open it or enter credentials."
+      : result.score >= 40
+      ? "This link is suspicious. Verify the sender and exact domain before proceeding."
+      : "No significant phishing indicators were found, but verify the sender and domain before trusting the link.";
+    setVoiceState("speaking");
+    void speak(`Phishing scanner result. ${verdict}. Risk score ${result.score} out of 100. ${summary} ${result.reasons.slice(0, 3).join(". ")}`)
+      .then((spoken) => setVoiceState(spoken ? "complete" : "unavailable"));
+  };
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -129,7 +192,7 @@ export function PhishingScanner() {
         <p className="tiny muted" style={{ marginTop: 8 }}>Coverage: offline URL analysis. Destination page not fetched.</p>
         {loadSession()?.token && (
           <button className="btn btn-sm" type="button" onClick={() => void runBackendIndicators()} disabled={backendBusy || !url.trim()}>
-            {backendBusy ? "Checking backend…" : "Check backend indicators"}
+            {backendBusy ? "Checking backend…" : "Run backend analysis"}
           </button>
         )}
         <div className="demo-strip">
@@ -150,9 +213,8 @@ export function PhishingScanner() {
 
       {backendResult && (
         <section className="card card-pad">
-          <div className="label">Backend URL response</div>
-          <p className="tiny muted" style={{ marginTop: 6 }}>The trained phishing model requires the original UCI offline feature vector. Raw URL scans therefore show backend indicators here; use ML Model Lab for a schema-correct model vector.</p>
-          <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", marginTop: 8, fontSize: 10 }}>{JSON.stringify(backendResult, null, 2)}</pre>
+          <ReadableBackendResult value={backendResult} title="Backend URL analysis" />
+          <p className="tiny muted" style={{ marginTop: 10 }}>The backend checks the raw URL safely without visiting it. The registered UCI phishing model remains available for its exact offline feature vector; this raw URL result is indicator analysis.</p>
         </section>
       )}
 
@@ -180,9 +242,12 @@ export function PhishingScanner() {
           type="file"
           accept="image/*"
           hidden
-          onChange={(e) => {
+              onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) readImage(file);
+            if (file) {
+              readImage(file);
+              void syncImageToBackend(file);
+            }
           }}
         />
         {imageInfo ? (
@@ -195,12 +260,29 @@ export function PhishingScanner() {
               </div>
               <div className="label" style={{ marginTop: 10, marginBottom: 5 }}>Image description</div>
               <p className="tiny muted" style={{ lineHeight: 1.7 }}>{describeImage(imageInfo)}</p>
+              {imageAnalysisBusy && <p className="tiny" style={{ color: "var(--cyan)", marginTop: 8 }}>Running local image-forensics analysis…</p>}
+              {imageAnalysisError && <p className="tiny" style={{ color: "var(--red)", marginTop: 8 }}>{imageAnalysisError}</p>}
+              {imageAnalysis && (
+                <div className="card card-pad" style={{ marginTop: 12 }}>
+                  <div className="row" style={{ gap: 12, alignItems: "center" }}>
+                    <ScoreRing value={imageAnalysis.aiLikelihood} size={74} label="AI risk" stroke={5} />
+                    <div>
+                      <div className="label">Local image assessment</div>
+                      <strong style={{ display: "block", marginTop: 5 }}>{imageAnalysis.verdict}</strong>
+                      <p className="tiny muted" style={{ marginTop: 5, lineHeight: 1.55 }}>{imageAnalysis.plain ?? imageAnalysis.summary}</p>
+                    </div>
+                  </div>
+                  <p className="tiny muted" style={{ marginTop: 9 }}>Confidence: {imageAnalysis.confidence}%. This detects image provenance and manipulation signals; it does not read text inside the screenshot.</p>
+                </div>
+              )}
+              {backendImageBusy && <p className="tiny" style={{ color: "var(--cyan)", marginTop: 8 }}>Running registered backend evidence analysis…</p>}
+              {backendEvidence && <div style={{ marginTop: 12 }}><ReadableBackendResult value={backendEvidence} title="Backend evidence analysis" /></div>}
             </div>
           </div>
         ) : (
           <div className="drop-strip" role="button" tabIndex={0} onClick={() => fileInput.current?.click()} onKeyDown={(e) => { if (e.key === "Enter") fileInput.current?.click(); }}>
             <span>Drop a screenshot here, or click to browse</span>
-            <em>PNG · JPG · WebP · described locally, nothing is uploaded anywhere</em>
+              <em>PNG · JPG · WebP · local review plus authenticated backend evidence analysis</em>
           </div>
         )}
       </section>
@@ -208,7 +290,19 @@ export function PhishingScanner() {
       {result && (
         <div className="grid-2">
           <section className={`card card-pad verdict-card tone-${tone}`}>
-            <div className="verdict-head"><span>Risk score</span><b style={{ fontSize: 36 }}>{result.score}/100 {verdict}</b></div>
+            <div className="verdict-head">
+              <span>Risk score</span>
+              <div className="row" style={{ gap: 8 }}>
+                <button className="btn btn-sm" type="button" onClick={readResultAloud} title="Use your browser's speech engine to read the result aloud">
+                  <Icon name="spark" size={13} /> Read aloud
+                </button>
+                <button className="btn btn-sm btn-ghost" type="button" onClick={() => { stopSpeak(); setVoiceState("stopped"); }}>Stop voice</button>
+              </div>
+            </div>
+            <b style={{ display: "block", fontSize: 36, marginTop: 8 }}>{result.score}/100 {verdict}</b>
+            <p className="tiny muted" style={{ marginTop: 8 }}>
+              Voice: {voiceState === "speaking" ? "speaking now…" : voiceState === "complete" ? "finished" : voiceState === "unavailable" ? "not available in this browser or system" : voiceState === "stopped" ? "stopped" : "ready"}
+            </p>
             <p style={{ marginTop: 6, color: "var(--muted)" }}>
               {result.score >= 70 ? "Strong phishing indicators detected; avoid interacting." : result.score >= 40 ? "Several risk indicators; verify before proceeding." : "No significant suspicious signals detected."}
             </p>

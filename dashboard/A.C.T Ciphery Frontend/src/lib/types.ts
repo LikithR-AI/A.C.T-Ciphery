@@ -115,7 +115,18 @@ export interface EvidenceItem {
   integrity?: { status: "verified" | "modified" | "unavailable"; checkedAt: string };
   textQuery?: { question: string; quote: string; score: number; verdict: string; reasons: string[] };
   backendEvidenceId?: string;
+  backendReportId?: string;
   backendAnalysis?: { status: string; result?: Record<string, unknown> | null; message?: string };
+}
+
+export interface ThreatPoint {
+  id: string;
+  lat: number;
+  lon: number;
+  label: string;
+  risk: "low" | "medium" | "high";
+  info: string;
+  detail: string;
 }
 
 export interface VulnFinding {
@@ -177,6 +188,7 @@ export interface CaseFile {
   scans: ScanResult[];
   audits?: WebsiteAudit[];
   posture: PostureAnswers;
+  threatPoints?: ThreatPoint[];
 }
 
 export interface WebFinding {

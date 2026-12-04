@@ -1,0 +1,143 @@
+{
+  "model_id": "digital_evidence_best",
+  "module": "digital_evidence",
+  "task": "digital_evidence",
+  "algorithm": "random_forest",
+  "dataset_id": "misd-splicing",
+  "dataset_version": "published",
+  "feature_schema": [
+    "blur_indicator",
+    "edge_density",
+    "ela_mean",
+    "ela_std",
+    "exif_count",
+    "frequency_mean",
+    "frequency_std",
+    "has_camera_metadata",
+    "height",
+    "high_frequency_energy",
+    "jpeg_blockiness",
+    "laplacian_variance",
+    "mean_blue",
+    "mean_green",
+    "mean_red",
+    "noise_abs_mean",
+    "noise_mean",
+    "noise_std",
+    "texture_std",
+    "width"
+  ],
+  "artifact_path": "artifacts/models/digital_evidence/digital_evidence_best.joblib",
+  "candidate_artifacts": {
+    "random_forest": "artifacts/models/digital_evidence/digital_evidence_random_forest.joblib",
+    "xgboost": "artifacts/models/digital_evidence/digital_evidence_xgboost.joblib",
+    "logistic_regression": "artifacts/models/digital_evidence/digital_evidence_logistic_regression.joblib"
+  },
+  "metrics": {
+    "random_forest": {
+      "accuracy": 0.9220103986135182,
+      "precision": 0.9361702127659575,
+      "recall": 0.8421052631578947,
+      "f1": 0.8866498740554156,
+      "confusion_matrix": [
+        [
+          356,
+          12
+        ],
+        [
+          33,
+          176
+        ]
+      ],
+      "false_positive_rate": 0.03260869565217391,
+      "support": {
+        "negative": 368,
+        "positive": 209
+      },
+      "roc_auc": 0.9688345121697525,
+      "pr_auc": 0.9604061521983505,
+      "model": "random_forest",
+      "train_rows": 343,
+      "test_rows": 577
+    },
+    "xgboost": {
+      "accuracy": 0.9081455805892548,
+      "precision": 0.9333333333333333,
+      "recall": 0.8038277511961722,
+      "f1": 0.8637532133676092,
+      "confusion_matrix": [
+        [
+          356,
+          12
+        ],
+        [
+          41,
+          168
+        ]
+      ],
+      "false_positive_rate": 0.03260869565217391,
+      "support": {
+        "negative": 368,
+        "positive": 209
+      },
+      "roc_auc": 0.9698226544622425,
+      "pr_auc": 0.9575808675266019,
+      "model": "xgboost",
+      "train_rows": 343,
+      "test_rows": 577
+    },
+    "logistic_regression": {
+      "accuracy": 0.9237435008665511,
+      "precision": 0.9187817258883249,
+      "recall": 0.8660287081339713,
+      "f1": 0.8916256157635468,
+      "confusion_matrix": [
+        [
+          352,
+          16
+        ],
+        [
+          28,
+          181
+        ]
+      ],
+      "false_positive_rate": 0.043478260869565216,
+      "support": {
+        "negative": 368,
+        "positive": 209
+      },
+      "roc_auc": 0.9681844185562721,
+      "pr_auc": 0.920857739193145,
+      "model": "logistic_regression",
+      "train_rows": 343,
+      "test_rows": 577
+    }
+  },
+  "plots": {
+    "random_forest": [
+      "artifacts/models/digital_evidence/plots/digital_evidence_random_forest_confusion_matrix.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_random_forest_roc_curve.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_random_forest_precision_recall_curve.png"
+    ],
+    "xgboost": [
+      "artifacts/models/digital_evidence/plots/digital_evidence_xgboost_confusion_matrix.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_xgboost_roc_curve.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_xgboost_precision_recall_curve.png"
+    ],
+    "logistic_regression": [
+      "artifacts/models/digital_evidence/plots/digital_evidence_logistic_regression_confusion_matrix.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_logistic_regression_roc_curve.png",
+      "artifacts/models/digital_evidence/plots/digital_evidence_logistic_regression_precision_recall_curve.png"
+    ]
+  },
+  "random_seed": 42,
+  "split_strategy": "group-aware",
+  "limitations": "Research baseline; not proof or a calibrated probability without further validation.",
+  "experiment_tracking": {
+    "status": "not_installed",
+    "experiment": "act-forensics-digital_evidence"
+  },
+  "duplicate_policy": "exact SHA-256 duplicates rejected before split",
+  "group_column": "group/source_id from manifest, filename prefix fallback",
+  "unique_groups": 155
+}

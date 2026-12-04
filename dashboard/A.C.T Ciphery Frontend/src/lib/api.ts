@@ -40,6 +40,19 @@ export interface BackendReport {
   download_url: string;
 }
 
+export interface BackendBankTransaction {
+  id: number;
+  txn_id: string;
+  amount: number;
+  beneficiary: string;
+  account: string;
+  ifsc: string;
+  bank_name: string;
+  status: "completed" | "pending" | "failed";
+  note?: string | null;
+  created_at: string;
+}
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -71,6 +84,13 @@ async function request<T>(path: string, init: RequestInit = {}, token?: string):
 
 export function loginBackend(username: string, password: string): Promise<BackendSession> {
   return request<BackendSession>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export function registerBackend(username: string, password: string): Promise<BackendSession> {
+  return request<BackendSession>("/auth/register", {
     method: "POST",
     body: JSON.stringify({ username, password }),
   });
@@ -139,4 +159,28 @@ export async function downloadBackendReport(token: string, reportId: string): Pr
     throw new ApiError(`Backend report download failed (${response.status})`, response.status);
   }
   return response.blob();
+}
+
+export function listBankTransactions(token: string): Promise<{ transactions: BackendBankTransaction[] }> {
+  return request("/bank/transactions", {}, token);
+}
+
+export function createBankTransaction(token: string, payload: Omit<BackendBankTransaction, "id" | "created_at">): Promise<{ status: string; transaction: BackendBankTransaction }> {
+  return request("/bank/transactions", { method: "POST", body: JSON.stringify(payload) }, token);
+}
+
+export function updateBankTransactionStatus(token: string, txnId: string, status: BackendBankTransaction["status"]): Promise<{ status: string; transaction?: BackendBankTransaction }> {
+  return request(`/bank/transactions/${encodeURIComponent(txnId)}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, token);
+}
+
+export function verifyBankTransaction(token: string, payload: { txn_id: string; amount?: number; beneficiary?: string; bank_name?: string }): Promise<{ status: "ok" | "bad"; verified: boolean; summary: string; checks: Array<{ name: string; status: string; detail: string }>; transaction?: BackendBankTransaction; analysis_basis: string }> {
+  return request("/bank/verify", { method: "POST", body: JSON.stringify(payload) }, token);
+}
+
+export function reportBankTransaction(token: string, txnId: string): Promise<{ status: string; message: string; alert_id: number }> {
+  return request(`/bank/transactions/${encodeURIComponent(txnId)}/report`, { method: "POST" }, token);
+}
+
+export function scanWebsiteBackend(token: string, url: string): Promise<import("./types").WebsiteAudit> {
+  return request("/website/scan", { method: "POST", body: JSON.stringify({ url }) }, token);
 }

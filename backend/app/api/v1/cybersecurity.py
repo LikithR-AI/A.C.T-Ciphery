@@ -10,6 +10,7 @@ from backend.app.database.models import PredictionRecord, User
 from backend.app.database.session import get_db
 from backend.app.schemas.common import FraudRequest, URLRequest
 from backend.app.services.model_inference import predict_anomaly, predict_classification
+from ml.cybersecurity.features.url_features import extract_url_features
 
 router = APIRouter(prefix="/cybersecurity", tags=["cybersecurity"])
 ALLOWED_FRAUD_MODELS = {"transaction_fraud_best", "transaction_anomaly"}
@@ -36,6 +37,7 @@ def analyze_url(payload: URLRequest, db: Session = Depends(get_db), user: User =
         "at_symbol": "@" in payload.url,
         "punycode": (parsed.hostname or "").startswith("xn--"),
     }
+    indicators.update(extract_url_features(payload.url))
     result = {"status": "unavailable", "message": "The validated phishing model requires the offline feature vector; raw URLs are not fetched automatically.", "indicators": indicators}
     if payload.features:
         try:

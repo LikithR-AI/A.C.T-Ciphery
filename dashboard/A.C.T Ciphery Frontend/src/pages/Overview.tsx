@@ -50,6 +50,13 @@ export function Overview({
         { label: "Website Check", page: "website" as Page, desc: "Source-level security review" },
       ],
     },
+    {
+      title: "Predictive Maintenance",
+      accent: "var(--orange, #f5b84b)",
+      items: [
+        { label: "Machine Health", page: "maintenance" as Page, desc: "Failure, anomaly and RUL analysis" },
+      ],
+    },
   ];
 
   return (
@@ -155,7 +162,7 @@ export function Overview({
           <span className="chip chip-cyan">Engine ready</span>
           <span className="chip">Exhibits: {evidence.length}</span>
           <span className="chip">Offline analysis</span>
-          <span className="chip">ElevenLabs voice enabled</span>
+          <span className="chip">Browser voice assistance</span>
           <span className="chip">{isAdmin ? "Admin tools enabled" : "Consumer view"}</span>
         </div>
       </section>

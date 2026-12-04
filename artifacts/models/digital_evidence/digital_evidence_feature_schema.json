@@ -1,0 +1,22 @@
+[
+  "blur_indicator",
+  "edge_density",
+  "ela_mean",
+  "ela_std",
+  "exif_count",
+  "frequency_mean",
+  "frequency_std",
+  "has_camera_metadata",
+  "height",
+  "high_frequency_energy",
+  "jpeg_blockiness",
+  "laplacian_variance",
+  "mean_blue",
+  "mean_green",
+  "mean_red",
+  "noise_abs_mean",
+  "noise_mean",
+  "noise_std",
+  "texture_std",
+  "width"
+]

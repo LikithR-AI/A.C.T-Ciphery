@@ -3264,6 +3264,39 @@ h1, h2, h3, .page-title {
   align-content: start;
 }
 
+.auth-single {
+  grid-template-columns: 1fr;
+  max-width: 560px;
+  width: 100%;
+  justify-self: center;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: rgba(7, 12, 20, 0.65);
+}
+
+.auth-tabs button {
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--muted-2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: rgba(63, 224, 207, 0.14);
+  color: var(--cyan);
+}
+
 .auth-option {
   display: flex;
   flex-direction: column;

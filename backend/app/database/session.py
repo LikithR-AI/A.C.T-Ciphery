@@ -10,6 +10,10 @@ from backend.app.config import PROJECT_ROOT, settings
 
 def _database_url() -> str:
     url = settings.database_url
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+psycopg://", 1)
+    if url.startswith("postgresql://"):
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
     if url.startswith("sqlite:///./"):
         relative = url.removeprefix("sqlite:///./")
         return f"sqlite:///{(PROJECT_ROOT / relative).resolve()}"

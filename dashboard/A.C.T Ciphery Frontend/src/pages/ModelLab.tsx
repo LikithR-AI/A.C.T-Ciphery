@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { analyzeUrl, getModelVersions, listModels, predictModel, type BackendModel } from "../lib/api";
 import { loadSession } from "../lib/auth";
 import { Empty, Icon } from "../components/ui";
+import { ReadableBackendResult } from "../components/ReadableBackendResult";
 
 const DIRECT_MODELS = new Set([
   "maintenance_failure_best",
@@ -113,7 +114,7 @@ export function ModelLab() {
       </section>
 
       {error && <div className="auth-error">{error}</div>}
-      {result !== null && <section className="card card-pad"><div className="label">Backend response</div><pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", marginTop: 10, fontSize: 11 }}>{JSON.stringify(result, null, 2)}</pre></section>}
+      {result !== null && <section className="card card-pad"><ReadableBackendResult value={result} title="Backend analysis result" /></section>}
     </div>
   );
 }

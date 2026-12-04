@@ -105,3 +105,25 @@ class JobResponse(BaseModel):
 class ReportRequest(BaseModel):
     title: str = Field(default="A.C.T. Forensics Report", max_length=255)
     report_type: str = Field(default="forensic_summary", max_length=80)
+
+
+class BankTransactionRequest(BaseModel):
+    txn_id: str = Field(min_length=4, max_length=80)
+    amount: int = Field(ge=0)
+    beneficiary: str = Field(min_length=1, max_length=255)
+    account: str = Field(default="", max_length=80)
+    ifsc: str = Field(default="", max_length=40)
+    bank_name: str = Field(default="", max_length=120)
+    status: str = Field(default="completed", pattern=r"^(completed|pending|failed)$")
+    note: str | None = Field(default=None, max_length=500)
+
+
+class BankVerificationRequest(BaseModel):
+    txn_id: str = Field(min_length=1, max_length=80)
+    amount: int | None = Field(default=None, ge=0)
+    beneficiary: str | None = Field(default=None, max_length=255)
+    bank_name: str | None = Field(default=None, max_length=120)
+
+
+class WebsiteScanRequest(BaseModel):
+    url: str = Field(min_length=4, max_length=2048)

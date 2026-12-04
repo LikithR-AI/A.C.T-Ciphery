@@ -1,0 +1,205 @@
+{
+  "model_id": "metropt_failure_best",
+  "module": "predictive_maintenance",
+  "task": "metropt_failure",
+  "algorithm": "logistic_regression",
+  "dataset_id": "uci-metropt-3",
+  "dataset_version": "published",
+  "feature_schema": [
+    "TP2__mean",
+    "TP3__mean",
+    "H1__mean",
+    "DV_pressure__mean",
+    "Reservoirs__mean",
+    "Oil_temperature__mean",
+    "Motor_current__mean",
+    "COMP__mean",
+    "DV_eletric__mean",
+    "Towers__mean",
+    "MPG__mean",
+    "LPS__mean",
+    "Pressure_switch__mean",
+    "Oil_level__mean",
+    "Caudal_impulses__mean",
+    "TP2__std",
+    "TP3__std",
+    "H1__std",
+    "DV_pressure__std",
+    "Reservoirs__std",
+    "Oil_temperature__std",
+    "Motor_current__std",
+    "COMP__std",
+    "DV_eletric__std",
+    "Towers__std",
+    "MPG__std",
+    "LPS__std",
+    "Pressure_switch__std",
+    "Oil_level__std",
+    "Caudal_impulses__std",
+    "TP2__min",
+    "TP3__min",
+    "H1__min",
+    "DV_pressure__min",
+    "Reservoirs__min",
+    "Oil_temperature__min",
+    "Motor_current__min",
+    "COMP__min",
+    "DV_eletric__min",
+    "Towers__min",
+    "MPG__min",
+    "LPS__min",
+    "Pressure_switch__min",
+    "Oil_level__min",
+    "Caudal_impulses__min",
+    "TP2__max",
+    "TP3__max",
+    "H1__max",
+    "DV_pressure__max",
+    "Reservoirs__max",
+    "Oil_temperature__max",
+    "Motor_current__max",
+    "COMP__max",
+    "DV_eletric__max",
+    "Towers__max",
+    "MPG__max",
+    "LPS__max",
+    "Pressure_switch__max",
+    "Oil_level__max",
+    "Caudal_impulses__max"
+  ],
+  "artifact_path": "artifacts/models/predictive_maintenance/metropt_failure_best.joblib",
+  "candidate_artifacts": {
+    "random_forest": "artifacts/models/predictive_maintenance/metropt_failure_random_forest.joblib",
+    "xgboost": "artifacts/models/predictive_maintenance/metropt_failure_xgboost.joblib",
+    "logistic_regression": "artifacts/models/predictive_maintenance/metropt_failure_logistic_regression.joblib"
+  },
+  "metrics": {
+    "random_forest": {
+      "accuracy": 0.9969280607685433,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          17849,
+          0
+        ],
+        [
+          55,
+          0
+        ]
+      ],
+      "false_positive_rate": 0.0,
+      "support": {
+        "negative": 17849,
+        "positive": 55
+      },
+      "roc_auc": 0.8072171091836059,
+      "pr_auc": 0.008202042874572766,
+      "model": "random_forest",
+      "train_rows": 43488,
+      "test_rows": 17904
+    },
+    "xgboost": {
+      "accuracy": 0.9969280607685433,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "confusion_matrix": [
+        [
+          17849,
+          0
+        ],
+        [
+          55,
+          0
+        ]
+      ],
+      "false_positive_rate": 0.0,
+      "support": {
+        "negative": 17849,
+        "positive": 55
+      },
+      "roc_auc": 0.9156204320079047,
+      "pr_auc": 0.07309136857135326,
+      "model": "xgboost",
+      "train_rows": 43488,
+      "test_rows": 17904
+    },
+    "logistic_regression": {
+      "accuracy": 0.9968163538873994,
+      "precision": 0.47058823529411764,
+      "recall": 0.2909090909090909,
+      "f1": 0.3595505617977528,
+      "confusion_matrix": [
+        [
+          17831,
+          18
+        ],
+        [
+          39,
+          16
+        ]
+      ],
+      "false_positive_rate": 0.001008459857695109,
+      "support": {
+        "negative": 17849,
+        "positive": 55
+      },
+      "roc_auc": 0.5642241225635254,
+      "pr_auc": 0.2472867567627886,
+      "model": "logistic_regression",
+      "train_rows": 43488,
+      "test_rows": 17904
+    }
+  },
+  "plots": {
+    "random_forest": [
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_random_forest_confusion_matrix.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_random_forest_roc_curve.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_random_forest_precision_recall_curve.png"
+    ],
+    "xgboost": [
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_xgboost_confusion_matrix.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_xgboost_roc_curve.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_xgboost_precision_recall_curve.png"
+    ],
+    "logistic_regression": [
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_logistic_regression_confusion_matrix.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_logistic_regression_roc_curve.png",
+      "artifacts/models/predictive_maintenance/plots/metropt_failure_logistic_regression_precision_recall_curve.png"
+    ]
+  },
+  "random_seed": 42,
+  "split_strategy": "chronological holdout",
+  "limitations": "Research baseline; not proof or a calibrated probability without further validation.",
+  "experiment_tracking": {
+    "status": "not_installed",
+    "experiment": "act-forensics-metropt_failure"
+  },
+  "source_format": "MetroPT3(AirCompressor).csv",
+  "window": "5min",
+  "chronological_test_start": "2020-07-01T00:00:00",
+  "label_provenance": "UCI-published failure intervals; positive if a window overlaps an interval.",
+  "failure_intervals": [
+    {
+      "start": "2020-04-18 00:00:00",
+      "end": "2020-04-18 23:59:59"
+    },
+    {
+      "start": "2020-05-29 23:30:00",
+      "end": "2020-05-30 06:00:00"
+    },
+    {
+      "start": "2020-06-05 10:00:00",
+      "end": "2020-06-07 14:30:00"
+    },
+    {
+      "start": "2020-07-15 14:30:00",
+      "end": "2020-07-15 19:00:00"
+    }
+  ],
+  "rows_after_windowing": 61392,
+  "positive_windows": 1053,
+  "negative_windows": 60339
+}

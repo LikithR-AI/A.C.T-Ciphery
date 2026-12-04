@@ -186,6 +186,21 @@ class MaintenanceAlert(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
 
 
+class BankTransaction(Base):
+    __tablename__ = "bank_transactions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    txn_id: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    amount: Mapped[int] = mapped_column(Integer)
+    beneficiary: Mapped[str] = mapped_column(String(255))
+    account: Mapped[str] = mapped_column(String(80), default="")
+    ifsc: Mapped[str] = mapped_column(String(40), default="")
+    bank_name: Mapped[str] = mapped_column(String(120), default="")
+    status: Mapped[str] = mapped_column(String(20), default="completed")
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now)
+
+
 class Report(Base):
     __tablename__ = "backend_reports"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

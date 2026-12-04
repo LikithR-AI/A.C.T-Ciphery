@@ -1,0 +1,85 @@
+{
+  "model_id": "maintenance_rul_best",
+  "module": "predictive_maintenance",
+  "task": "remaining_useful_life",
+  "algorithm": "xgboost",
+  "dataset_id": "nasa-cmapss",
+  "dataset_version": "published",
+  "feature_schema": [
+    "setting_1",
+    "setting_2",
+    "setting_3",
+    "sensor_1",
+    "sensor_2",
+    "sensor_3",
+    "sensor_4",
+    "sensor_5",
+    "sensor_6",
+    "sensor_7",
+    "sensor_8",
+    "sensor_9",
+    "sensor_10",
+    "sensor_11",
+    "sensor_12",
+    "sensor_13",
+    "sensor_14",
+    "sensor_15",
+    "sensor_16",
+    "sensor_17",
+    "sensor_18",
+    "sensor_19",
+    "sensor_20",
+    "sensor_21"
+  ],
+  "artifact_path": "artifacts/models/predictive_maintenance/maintenance_rul_best.joblib",
+  "candidate_artifacts": {
+    "linear_regression": "artifacts/models/predictive_maintenance/maintenance_rul_linear_regression.joblib",
+    "random_forest": "artifacts/models/predictive_maintenance/maintenance_rul_random_forest.joblib",
+    "xgboost": "artifacts/models/predictive_maintenance/maintenance_rul_xgboost.joblib"
+  },
+  "metrics": {
+    "linear_regression": {
+      "mae": 40.77873997896819,
+      "rmse": 53.398843388060065,
+      "r2": 0.5717119827737076,
+      "nasa_score": 30752868042.388683,
+      "model": "linear_regression",
+      "train_rows": 129029,
+      "test_rows": 31330,
+      "train_units": 567,
+      "test_units": 142
+    },
+    "random_forest": {
+      "mae": 35.744224596496885,
+      "rmse": 50.51370248531664,
+      "r2": 0.6167425311788055,
+      "nasa_score": 15272499766.657103,
+      "model": "random_forest",
+      "train_rows": 129029,
+      "test_rows": 31330,
+      "train_units": 567,
+      "test_units": 142
+    },
+    "xgboost": {
+      "mae": 35.34177392814962,
+      "rmse": 49.369579779976135,
+      "r2": 0.6339072871150054,
+      "nasa_score": 5633022178.236214,
+      "model": "xgboost",
+      "train_rows": 129029,
+      "test_rows": 31330,
+      "train_units": 567,
+      "test_units": 142
+    }
+  },
+  "random_seed": 42,
+  "split_strategy": "engine-level GroupShuffleSplit",
+  "target": "RUL",
+  "limitations": "Research baseline; requires independent engine/dataset validation and is not a maintenance guarantee.",
+  "source_format": "C-MAPSS text directory or labeled CSV",
+  "artifact_sha256": "f244fd39e645cff0094ccae5952d28514c7e5fcaad636f556cca825b93f03667",
+  "experiment_tracking": {
+    "status": "not_installed",
+    "experiment": "act-forensics-maintenance-rul"
+  }
+}

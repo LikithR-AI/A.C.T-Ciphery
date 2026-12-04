@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "SSLfinal_State",
+    "importance": 0.3203566370370415
+  },
+  {
+    "feature": "URL_of_Anchor",
+    "importance": 0.23424149387187584
+  },
+  {
+    "feature": "having_Sub_Domain",
+    "importance": 0.06078589335845853
+  },
+  {
+    "feature": "Prefix_Suffix",
+    "importance": 0.05492602403322631
+  },
+  {
+    "feature": "web_traffic",
+    "importance": 0.0527159929142572
+  },
+  {
+    "feature": "Links_in_tags",
+    "importance": 0.043188989500041255
+  },
+  {
+    "feature": "SFH",
+    "importance": 0.030878976693658584
+  },
+  {
+    "feature": "Links_pointing_to_page",
+    "importance": 0.020190784259260124
+  },
+  {
+    "feature": "Request_URL",
+    "importance": 0.01887605219458162
+  },
+  {
+    "feature": "Domain_registeration_length",
+    "importance": 0.017004629887958044
+  },
+  {
+    "feature": "age_of_domain",
+    "importance": 0.014738821823279912
+  },
+  {
+    "feature": "having_IP_Address",
+    "importance": 0.014263343348959224
+  },
+  {
+    "feature": "Google_Index",
+    "importance": 0.013210969220119925
+  },
+  {
+    "feature": "Page_Rank",
+    "importance": 0.013143951558881765
+  },
+  {
+    "feature": "DNSRecord",
+    "importance": 0.010759134338581992
+  },
+  {
+    "feature": "URL_Length",
+    "importance": 0.009444952936628927
+  },
+  {
+    "feature": "Redirect",
+    "importance": 0.007297413177905193
+  },
+  {
+    "feature": "having_At_Symbol",
+    "importance": 0.006821498715559284
+  },
+  {
+    "feature": "HTTPS_token",
+    "importance": 0.0065245779021932465
+  },
+  {
+    "feature": "Submitting_to_email",
+    "importance": 0.006297724058195817
+  },
+  {
+    "feature": "Statistical_report",
+    "importance": 0.00620061577239764
+  },
+  {
+    "feature": "popUpWidnow",
+    "importance": 0.0058068449703901175
+  },
+  {
+    "feature": "Shortining_Service",
+    "importance": 0.00536642089740644
+  },
+  {
+    "feature": "Abnormal_URL",
+    "importance": 0.005341091593927786
+  },
+  {
+    "feature": "Favicon",
+    "importance": 0.005085285897052695
+  },
+  {
+    "feature": "double_slash_redirecting",
+    "importance": 0.0044611646739327465
+  },
+  {
+    "feature": "on_mouseover",
+    "importance": 0.004028449665680324
+  },
+  {
+    "feature": "port",
+    "importance": 0.003538126967068427
+  },
+  {
+    "feature": "Iframe",
+    "importance": 0.0027698512275168385
+  },
+  {
+    "feature": "RightClick",
+    "importance": 0.0017342875039626968
+  }
+]

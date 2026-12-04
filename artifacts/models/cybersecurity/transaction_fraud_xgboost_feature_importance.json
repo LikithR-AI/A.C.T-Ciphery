@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "V14",
+    "importance": 0.4890455901622772
+  },
+  {
+    "feature": "V10",
+    "importance": 0.13644939661026
+  },
+  {
+    "feature": "V12",
+    "importance": 0.05320095270872116
+  },
+  {
+    "feature": "V4",
+    "importance": 0.026127375662326813
+  },
+  {
+    "feature": "V17",
+    "importance": 0.0195551048964262
+  },
+  {
+    "feature": "V27",
+    "importance": 0.015971478074789047
+  },
+  {
+    "feature": "V3",
+    "importance": 0.015158516354858875
+  },
+  {
+    "feature": "V16",
+    "importance": 0.014265581034123898
+  },
+  {
+    "feature": "Amount",
+    "importance": 0.013813639059662819
+  },
+  {
+    "feature": "V26",
+    "importance": 0.013375393114984035
+  },
+  {
+    "feature": "V28",
+    "importance": 0.013124227523803711
+  },
+  {
+    "feature": "V5",
+    "importance": 0.012773535214364529
+  },
+  {
+    "feature": "V7",
+    "importance": 0.01174013689160347
+  },
+  {
+    "feature": "V8",
+    "importance": 0.011598370969295502
+  },
+  {
+    "feature": "V6",
+    "importance": 0.011282467283308506
+  },
+  {
+    "feature": "V2",
+    "importance": 0.011127316392958164
+  },
+  {
+    "feature": "V1",
+    "importance": 0.011089516803622246
+  },
+  {
+    "feature": "V13",
+    "importance": 0.010713168419897556
+  },
+  {
+    "feature": "V9",
+    "importance": 0.010633398778736591
+  },
+  {
+    "feature": "Time",
+    "importance": 0.01023541484028101
+  },
+  {
+    "feature": "V20",
+    "importance": 0.010027357377111912
+  },
+  {
+    "feature": "V18",
+    "importance": 0.00959100667387247
+  },
+  {
+    "feature": "V21",
+    "importance": 0.00955764390528202
+  },
+  {
+    "feature": "V25",
+    "importance": 0.009277311153709888
+  },
+  {
+    "feature": "V22",
+    "importance": 0.00894634798169136
+  },
+  {
+    "feature": "V11",
+    "importance": 0.008923456072807312
+  },
+  {
+    "feature": "V19",
+    "importance": 0.008567986078560352
+  },
+  {
+    "feature": "V23",
+    "importance": 0.008366662077605724
+  },
+  {
+    "feature": "V15",
+    "importance": 0.00776259507983923
+  },
+  {
+    "feature": "V24",
+    "importance": 0.007699013687670231
+  }
+]

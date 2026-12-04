@@ -1,0 +1,242 @@
+[
+  {
+    "feature": "DV_pressure__min",
+    "importance": 0.13478339970565137
+  },
+  {
+    "feature": "DV_pressure__mean",
+    "importance": 0.11510616935574458
+  },
+  {
+    "feature": "DV_eletric__min",
+    "importance": 0.08701634563524886
+  },
+  {
+    "feature": "Oil_temperature__mean",
+    "importance": 0.08523103157418105
+  },
+  {
+    "feature": "Oil_temperature__min",
+    "importance": 0.07639123077840912
+  },
+  {
+    "feature": "TP2__min",
+    "importance": 0.047184866101424264
+  },
+  {
+    "feature": "DV_pressure__std",
+    "importance": 0.045916571060942
+  },
+  {
+    "feature": "TP2__mean",
+    "importance": 0.0455476598178482
+  },
+  {
+    "feature": "Towers__std",
+    "importance": 0.04546495736867486
+  },
+  {
+    "feature": "DV_eletric__mean",
+    "importance": 0.04411758986154737
+  },
+  {
+    "feature": "H1__mean",
+    "importance": 0.03845567236506863
+  },
+  {
+    "feature": "DV_pressure__max",
+    "importance": 0.03506285149534085
+  },
+  {
+    "feature": "H1__max",
+    "importance": 0.028943860058116777
+  },
+  {
+    "feature": "Motor_current__mean",
+    "importance": 0.02043004458736039
+  },
+  {
+    "feature": "Motor_current__min",
+    "importance": 0.019104092896053967
+  },
+  {
+    "feature": "Oil_temperature__max",
+    "importance": 0.016515650049192917
+  },
+  {
+    "feature": "H1__std",
+    "importance": 0.014493131018227495
+  },
+  {
+    "feature": "Motor_current__max",
+    "importance": 0.011800354884698381
+  },
+  {
+    "feature": "COMP__max",
+    "importance": 0.011250635842627671
+  },
+  {
+    "feature": "MPG__mean",
+    "importance": 0.008503750389107678
+  },
+  {
+    "feature": "Reservoirs__max",
+    "importance": 0.00808514554113854
+  },
+  {
+    "feature": "Towers__mean",
+    "importance": 0.0071362026171298875
+  },
+  {
+    "feature": "TP3__max",
+    "importance": 0.006661907194447519
+  },
+  {
+    "feature": "TP3__std",
+    "importance": 0.005387741010186207
+  },
+  {
+    "feature": "TP3__mean",
+    "importance": 0.004305318806109653
+  },
+  {
+    "feature": "TP2__max",
+    "importance": 0.004184612861754376
+  },
+  {
+    "feature": "Reservoirs__min",
+    "importance": 0.003310318546129811
+  },
+  {
+    "feature": "Reservoirs__mean",
+    "importance": 0.0031581780021627433
+  },
+  {
+    "feature": "TP2__std",
+    "importance": 0.0031505460383493074
+  },
+  {
+    "feature": "Reservoirs__std",
+    "importance": 0.0030551831132779902
+  },
+  {
+    "feature": "COMP__mean",
+    "importance": 0.003047072021312181
+  },
+  {
+    "feature": "H1__min",
+    "importance": 0.0027147376695039775
+  },
+  {
+    "feature": "TP3__min",
+    "importance": 0.002353773679299381
+  },
+  {
+    "feature": "DV_eletric__max",
+    "importance": 0.002026417915350207
+  },
+  {
+    "feature": "Motor_current__std",
+    "importance": 0.0019627247987684684
+  },
+  {
+    "feature": "Pressure_switch__mean",
+    "importance": 0.0017259842396401945
+  },
+  {
+    "feature": "Oil_temperature__std",
+    "importance": 0.0013011792156309239
+  },
+  {
+    "feature": "Caudal_impulses__mean",
+    "importance": 0.0007971026608841889
+  },
+  {
+    "feature": "Pressure_switch__std",
+    "importance": 0.0005161801453054821
+  },
+  {
+    "feature": "Caudal_impulses__min",
+    "importance": 0.0004887099354789196
+  },
+  {
+    "feature": "Towers__max",
+    "importance": 0.00040068316857646565
+  },
+  {
+    "feature": "LPS__mean",
+    "importance": 0.00036510860896177695
+  },
+  {
+    "feature": "Oil_level__std",
+    "importance": 0.0003508186033024949
+  },
+  {
+    "feature": "LPS__min",
+    "importance": 0.00032048286237931404
+  },
+  {
+    "feature": "Oil_level__mean",
+    "importance": 0.0002914520564355873
+  },
+  {
+    "feature": "Caudal_impulses__std",
+    "importance": 0.0002740091436822011
+  },
+  {
+    "feature": "MPG__std",
+    "importance": 0.00026466695415203884
+  },
+  {
+    "feature": "COMP__std",
+    "importance": 0.0002537545921537769
+  },
+  {
+    "feature": "LPS__max",
+    "importance": 0.0002473919530692031
+  },
+  {
+    "feature": "Oil_level__max",
+    "importance": 0.00010958880403203967
+  },
+  {
+    "feature": "Pressure_switch__max",
+    "importance": 9.489556839417617e-05
+  },
+  {
+    "feature": "Caudal_impulses__max",
+    "importance": 9.381489154438567e-05
+  },
+  {
+    "feature": "DV_eletric__std",
+    "importance": 8.043314704031122e-05
+  },
+  {
+    "feature": "Towers__min",
+    "importance": 4.394869626647804e-05
+  },
+  {
+    "feature": "Pressure_switch__min",
+    "importance": 4.172953742613041e-05
+  },
+  {
+    "feature": "MPG__max",
+    "importance": 3.101759033670655e-05
+  },
+  {
+    "feature": "COMP__min",
+    "importance": 2.3506229750671865e-05
+  },
+  {
+    "feature": "LPS__std",
+    "importance": 1.0009387061478926e-05
+  },
+  {
+    "feature": "MPG__min",
+    "importance": 7.413308194910269e-06
+  },
+  {
+    "feature": "Oil_level__min",
+    "importance": 6.374039913660393e-06
+  }
+]

@@ -34,22 +34,19 @@ npm run preview
 - Admin-only bank portal and consumer-facing verification views.
 - Threat globe, website source scanner and attack-path graph.
 - SHA-256 integrity ledger, case history and printable report generation.
-- Consumer/admin demo login and local case persistence through browser storage.
-- Backend-connected ML Model Lab for registered maintenance, phishing, fraud and
-  anomaly inference using stored feature schemas.
+- One backend-authenticated login/sign-up screen and local case persistence
+  through browser storage.
+- Backend-connected task workflows for maintenance, phishing, fraud and anomaly
+  inference using stored feature schemas; model administration is not exposed.
 
-The frontend preserves its local demo workflows and also connects to the
-validated FastAPI backend when a backend session is used. In development, Vite
+The frontend keeps local case/demo data for investigation workflows and connects
+to the validated FastAPI backend for authentication and analysis. In development, Vite
 proxies `/api` to `http://127.0.0.1:8001`, avoiding browser CORS issues. For a
 deployed frontend, set `VITE_API_BASE_URL` to the public backend API prefix.
 
-Backend credentials can be entered in either login form. If the backend is
-unavailable, the original local demo accounts remain available:
-
-```text
-Consumer: consumer / consumer123
-Admin: admin / admin123
-```
+Backend credentials are required. If the backend is unavailable, the dashboard
+does not create a local authentication bypass. Use the sign-up form to create a
+consumer account, or use the configured administrator account.
 
 ## Validation
 

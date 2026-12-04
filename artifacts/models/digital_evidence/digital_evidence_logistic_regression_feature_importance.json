@@ -1,0 +1,82 @@
+[
+  {
+    "feature": "height",
+    "importance": 2.5826017582446985
+  },
+  {
+    "feature": "exif_count",
+    "importance": 2.16742739359104
+  },
+  {
+    "feature": "ela_std",
+    "importance": 1.664245764158847
+  },
+  {
+    "feature": "frequency_std",
+    "importance": 1.441227353544301
+  },
+  {
+    "feature": "ela_mean",
+    "importance": 0.9840696942834035
+  },
+  {
+    "feature": "jpeg_blockiness",
+    "importance": 0.8866381975295179
+  },
+  {
+    "feature": "width",
+    "importance": 0.7519777298227253
+  },
+  {
+    "feature": "mean_blue",
+    "importance": 0.659065263262137
+  },
+  {
+    "feature": "noise_abs_mean",
+    "importance": 0.5797727000987799
+  },
+  {
+    "feature": "edge_density",
+    "importance": 0.49000285109150343
+  },
+  {
+    "feature": "texture_std",
+    "importance": 0.2611260110437705
+  },
+  {
+    "feature": "high_frequency_energy",
+    "importance": 0.18314580402919223
+  },
+  {
+    "feature": "noise_mean",
+    "importance": 0.13628923293419315
+  },
+  {
+    "feature": "blur_indicator",
+    "importance": 0.11662211085269296
+  },
+  {
+    "feature": "laplacian_variance",
+    "importance": 0.11662211085269296
+  },
+  {
+    "feature": "mean_green",
+    "importance": 0.10197123955089198
+  },
+  {
+    "feature": "noise_std",
+    "importance": 0.05429503317388111
+  },
+  {
+    "feature": "mean_red",
+    "importance": 0.04728852127410114
+  },
+  {
+    "feature": "has_camera_metadata",
+    "importance": 0.02367157659655099
+  },
+  {
+    "feature": "frequency_mean",
+    "importance": 0.007479314148739573
+  }
+]

@@ -60,7 +60,7 @@ their license and checksums are recorded.
 |---|---|---|---|---|
 | Raw URL triage | URL string | Deterministic URL indicators: scheme, IP host, punycode, depth, tokens, length | Local explainable heuristic in `src/lib/bank.ts` | Phishing Scanner |
 | Backend URL indicators | URL string | Parsed URL indicators only | FastAPI `/cybersecurity/analyze-url` | Phishing Scanner backend check |
-| UCI phishing classifier | Original UCI engineered feature vector | Registered `phishing_url_best` XGBoost model | Implemented and validated | ML Model Lab with exact stored schema |
+| UCI phishing classifier | Original UCI engineered feature vector | Registered `phishing_url_best` XGBoost model | Implemented and validated | Phishing workflow with exact stored schema |
 
 The current UCI model was trained on the published engineered columns such as
 `having_IP_Address`, `URL_Length`, `SSLfinal_State`, and related fields. It was
@@ -77,24 +77,24 @@ triage tool and the UCI model is an offline-vector research model.
 
 | Capability | Correct input | Feature/model | Current implementation | Dashboard connection |
 |---|---|---|---|---|
-| Credit-card fraud classification | `Time`, `V1`–`V28`, `Amount` | `transaction_fraud_best`, Random Forest | Implemented on chronological holdout | ML Model Lab |
-| Credit-card anomaly detection | Same 30 numeric features | `transaction_anomaly`, Isolation Forest | Implemented; labels used only for evaluation | ML Model Lab |
+| Credit-card fraud classification | `Time`, `V1`–`V28`, `Amount` | `transaction_fraud_best`, Random Forest | Implemented on chronological holdout | Backend fraud workflow |
+| Credit-card anomaly detection | Same 30 numeric features | `transaction_anomaly`, Isolation Forest | Implemented; labels used only for evaluation | Backend fraud workflow |
 | UPI/bank verification | Transaction ID, amount, beneficiary, bank status | Deterministic record matching | Local dashboard workflow | Bank Portal and UPI Verification |
 
 The UPI transaction object is not equivalent to the credit-card dataset. A
 transaction ID and beneficiary cannot be passed to the credit-card model. A
 future bank-fraud model requires a separately labelled bank/UPI dataset and a
 new feature schema. Until then, UPI verification remains deterministic and
-the credit-card models remain available through the schema-aware ML Model Lab.
+the credit-card models remain available through schema-aware backend workflows.
 
 ### 3.4 Predictive maintenance
 
 | Capability | Correct input | Feature/model | Current implementation | Dashboard connection |
 |---|---|---|---|---|
-| AI4I machine-failure classification | Air temperature, process temperature, rotational speed, torque, tool wear | `maintenance_failure_best`, XGBoost | Implemented and validated | ML Model Lab / maintenance API |
-| AI4I sensor anomaly detection | Same five sensor features | `maintenance_anomaly`, Isolation Forest | Implemented and validated | ML Model Lab / maintenance API |
-| MetroPT compressor failure | Five-minute sensor aggregates: mean, std, min, max | `metropt_failure_best`, Logistic Regression selected from RF/XGBoost/Logistic candidates | Implemented; chronological holdout | ML Model Lab / maintenance API |
-| C-MAPSS remaining useful life | Three settings and 21 sensors | `maintenance_rul_best`, XGBoost | Implemented; engine-level split | ML Model Lab / RUL API |
+| AI4I machine-failure classification | Air temperature, process temperature, rotational speed, torque, tool wear | `maintenance_failure_best`, XGBoost | Implemented and validated | Backend maintenance workflow |
+| AI4I sensor anomaly detection | Same five sensor features | `maintenance_anomaly`, Isolation Forest | Implemented and validated | Backend maintenance workflow |
+| MetroPT compressor failure | Five-minute sensor aggregates: mean, std, min, max | `metropt_failure_best`, Logistic Regression selected from RF/XGBoost/Logistic candidates | Implemented; chronological holdout | Backend maintenance workflow |
+| C-MAPSS remaining useful life | Three settings and 21 sensors | `maintenance_rul_best`, XGBoost | Implemented; engine-level split | Backend RUL workflow |
 | Sequence RUL experiment | C-MAPSS sensor sequences | `maintenance_rul_lstm`, PyTorch LSTM | Trained but non-registerable research artifact | Not exposed as production inference |
 
 AI4I, MetroPT, and C-MAPSS feature spaces are incompatible. The dashboard
@@ -133,12 +133,12 @@ unregistered unless their task-level selection rule chooses them.
 | RUL inference | `POST /api/v1/maintenance/rul` | C-MAPSS schema |
 | Custody-chain validation | `GET /api/v1/integrity/chain/validate` | Persisted backend custody events |
 | Persisted report | `POST /api/v1/reports/generate`, `GET /api/v1/reports/{report_id}` | Backend evidence, model registry, and prediction records |
-| Local UPI workflow | No compatible backend ML endpoint yet | Browser bank-record store |
-| Local website scanner | No backend website-scan endpoint yet | Browser source/proxy analysis |
+| UPI verification | `GET/POST /api/v1/bank/transactions`, `POST /api/v1/bank/verify` | Persistent backend transaction records; deterministic match, not ML |
+| Website scanner | `POST /api/v1/website/scan` | SSRF-protected backend source review, with local pasted-source fallback |
 
-The dashboard's local demo mode remains available, but it must be labelled
-`Local demo mode`. Backend results must display model ID, version, dataset,
-algorithm, limitations, and whether the result is heuristic or model-based.
+The dashboard uses one backend-authenticated workspace login. Backend results
+must display model ID, version, dataset, algorithm, limitations, and whether
+the result is heuristic or model-based.
 
 ## 6. Platform stack reconciliation
 
@@ -176,7 +176,7 @@ several places:
 
 ## 8. Recommended implementation order
 
-1. Keep the current schema-aware ML Model Lab and backend evidence sync.
+1. Keep schema-aware task workflows and backend evidence synchronisation.
 2. Keep the Logistic Regression and Linear Regression comparison candidates
    reproducible in manifests and expose selected model metadata through the
    registry; do not register every candidate as a production model.
@@ -184,8 +184,7 @@ several places:
    is the product requirement; do not merge their schemas.
 4. Add a separate bank/UPI fraud dataset and model if the Bank Portal must use
    ML rather than deterministic verification.
-5. Keep the implemented integrity-chain and report adapters aligned with the
-   backend contracts; add a website-scan adapter only if a compatible backend
-   scan endpoint is introduced.
+5. Keep the implemented bank, website, integrity-chain, and report adapters
+   aligned with their backend contracts.
 6. Migrate SQLite/local storage to the planned PostgreSQL/object-storage
    deployment only after the local contracts and integration tests are stable.

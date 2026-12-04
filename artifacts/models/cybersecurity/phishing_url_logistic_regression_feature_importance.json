@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "URL_of_Anchor",
+    "importance": 2.1317057795030516
+  },
+  {
+    "feature": "Prefix_Suffix",
+    "importance": 2.0152729948387926
+  },
+  {
+    "feature": "SSLfinal_State",
+    "importance": 1.4468092086576356
+  },
+  {
+    "feature": "SFH",
+    "importance": 0.7386769777811558
+  },
+  {
+    "feature": "Links_in_tags",
+    "importance": 0.5619306975192235
+  },
+  {
+    "feature": "having_IP_Address",
+    "importance": 0.5299242879082627
+  },
+  {
+    "feature": "having_Sub_Domain",
+    "importance": 0.50638787264387
+  },
+  {
+    "feature": "Google_Index",
+    "importance": 0.4817440768278047
+  },
+  {
+    "feature": "HTTPS_token",
+    "importance": 0.46503790153286045
+  },
+  {
+    "feature": "Shortining_Service",
+    "importance": 0.43162570271893774
+  },
+  {
+    "feature": "web_traffic",
+    "importance": 0.4289544742992142
+  },
+  {
+    "feature": "Links_pointing_to_page",
+    "importance": 0.34927230692989375
+  },
+  {
+    "feature": "double_slash_redirecting",
+    "importance": 0.34806093048858533
+  },
+  {
+    "feature": "Redirect",
+    "importance": 0.3281860350438571
+  },
+  {
+    "feature": "DNSRecord",
+    "importance": 0.3245926844861203
+  },
+  {
+    "feature": "Statistical_report",
+    "importance": 0.297491468569508
+  },
+  {
+    "feature": "Request_URL",
+    "importance": 0.2947720887195106
+  },
+  {
+    "feature": "having_At_Symbol",
+    "importance": 0.2619463619148653
+  },
+  {
+    "feature": "port",
+    "importance": 0.23479784927413294
+  },
+  {
+    "feature": "Abnormal_URL",
+    "importance": 0.233087452885044
+  },
+  {
+    "feature": "Favicon",
+    "importance": 0.18857644685357433
+  },
+  {
+    "feature": "popUpWidnow",
+    "importance": 0.12317060474881757
+  },
+  {
+    "feature": "Iframe",
+    "importance": 0.12072210708305696
+  },
+  {
+    "feature": "Submitting_to_email",
+    "importance": 0.10722231810603905
+  },
+  {
+    "feature": "URL_Length",
+    "importance": 0.0925576667075812
+  },
+  {
+    "feature": "Domain_registeration_length",
+    "importance": 0.07890361306669068
+  },
+  {
+    "feature": "RightClick",
+    "importance": 0.07259880764915416
+  },
+  {
+    "feature": "on_mouseover",
+    "importance": 0.07016869451368493
+  },
+  {
+    "feature": "Page_Rank",
+    "importance": 0.03333524400032412
+  },
+  {
+    "feature": "age_of_domain",
+    "importance": 0.019273043766356388
+  }
+]

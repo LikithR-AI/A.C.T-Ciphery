@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { BANKS, findTxn, getTxns, addTxn, subscribeBank } from "../lib/bank";
+import { BANKS, getTxns, subscribeBank } from "../lib/bank";
 import { UPI_DEMOS } from "../lib/demos";
 import { speak } from "../lib/voice";
+import { analyzeEvidence, listBankTransactions, reportBankTransaction, uploadEvidence, verifyBankTransaction } from "../lib/api";
+import { loadSession } from "../lib/auth";
+import type { BankTxn } from "../lib/bank";
 
 export function UpiVerification() {
   const [bank, setBank] = useState("State Bank of India");
@@ -13,14 +16,27 @@ export function UpiVerification() {
   const [status, setStatus] = useState<"ok" | "bad" | "unknown">("unknown");
   const [checks, setChecks] = useState<{ name: string; status: string; detail: string }[]>([]);
   const [txns, setTxns] = useState(getTxns());
+  const [backendBusy, setBackendBusy] = useState(false);
+  const [backendMessage, setBackendMessage] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const unsub = subscribeBank(() => setTxns(getTxns()));
+    const session = loadSession();
+    if (session?.token) {
+      void listBankTransactions(session.token)
+        .then((response) => setTxns(response.transactions.map((item): BankTxn => ({
+          id: String(item.id), txnId: item.txn_id, amount: item.amount, beneficiary: item.beneficiary,
+          account: item.account, ifsc: item.ifsc, status: item.status, createdAt: item.created_at, note: item.note ?? undefined,
+        }))))
+        .catch((error) => setBackendMessage(`Backend bank records unavailable: ${String(error)}`));
+    }
     return () => { unsub(); };
   }, []);
 
-  const runChecks = (id: string, tx: ReturnType<typeof findTxn>, amt: string, ben: string) => {
+  const localTxn = (id: string) => txns.find((t) => t.txnId.trim().toUpperCase() === id.trim().toUpperCase());
+
+  const runChecks = (id: string, tx: BankTxn | undefined, amt: string, ben: string) => {
     const c: { name: string; status: string; detail: string }[] = [];
     c.push({ name: "Transaction ID format", status: /^TXN[A-Z0-9]{6,}$/i.test(id.trim()) ? "pass" : "warn", detail: "Expected format TXN followed by alphanumeric characters." });
     if (!tx) {
@@ -35,8 +51,30 @@ export function UpiVerification() {
     return c;
   };
 
-  const verifyWith = (id: string, amt: string, ben: string) => {
-    const tx = findTxn(id);
+  const verifyWith = async (id: string, amt: string, ben: string) => {
+    const session = loadSession();
+    if (session?.token) {
+      setBackendBusy(true);
+      try {
+        const response = await verifyBankTransaction(session.token, {
+          txn_id: id,
+          amount: amt ? Number(amt) : undefined,
+          beneficiary: ben || undefined,
+          bank_name: bank,
+        });
+        setChecks(response.checks);
+        setStatus(response.status);
+        setResult(response.summary);
+        speak(response.summary);
+      } catch (error) {
+        setStatus("unknown");
+        setResult(`Backend verification could not run: ${String(error)}`);
+      } finally {
+        setBackendBusy(false);
+      }
+      return;
+    }
+    const tx = localTxn(id);
     const c = runChecks(id, tx, amt, ben);
     setChecks(c);
     if (!tx) {
@@ -58,7 +96,7 @@ export function UpiVerification() {
     speak(`Payment verified. Transaction exists for ${tx.amount} rupees to ${tx.beneficiary}.`);
   };
 
-  const verify = () => verifyWith(txnId, claimedAmount, claimedBeneficiary);
+  const verify = () => void verifyWith(txnId, claimedAmount, claimedBeneficiary);
 
   const applyDemo = (demo: (typeof UPI_DEMOS)[number]) => {
     setBank(demo.bank);
@@ -66,24 +104,47 @@ export function UpiVerification() {
     setClaimedAmount(demo.amount);
     setClaimedBeneficiary(demo.beneficiary);
     setFile(null);
-    verifyWith(demo.txnId, demo.amount, demo.beneficiary);
+    void verifyWith(demo.txnId, demo.amount, demo.beneficiary);
   };
 
   const verifyScreenshot = async () => {
     if (!file) return;
-    // Simulated extraction: in a real system OCR reads txn id & amount from the image.
-    setResult("Simulating screenshot OCR... Please confirm the extracted Transaction ID and amount below, then click Verify.");
-    speak("Simulating screenshot analysis. Please confirm the extracted details.");
+    const session = loadSession();
+    if (session?.token) {
+      setBackendBusy(true);
+      try {
+        const registered = await uploadEvidence(session.token, file);
+        const analysed = await analyzeEvidence(session.token, registered.evidence_id);
+        setResult("Screenshot registered and analysed. Confirm the transaction details below, then run backend verification.");
+        setStatus("unknown");
+        const ml = analysed.analysis_result?.ml_prediction as Record<string, unknown> | undefined;
+        const modelMessage = ml?.status === "predicted"
+          ? `The registered image analysis estimated ${((Number(ml.positive_probability ?? 0)) * 100).toFixed(1)}% manipulation probability.`
+          : "Integrity and provenance checks were recorded; no compatible image model result was returned.";
+        setBackendMessage(`Evidence ${registered.evidence_id} analysed. ${modelMessage}`);
+        speak("Screenshot analysis is complete. Confirm the transaction details and run verification.");
+      } catch (error) {
+        setResult(`Screenshot analysis failed: ${String(error)}`);
+        setStatus("unknown");
+      } finally {
+        setBackendBusy(false);
+      }
+    } else {
+      setResult("Screenshot loaded. Enter the transaction details below and verify against the bank record.");
+      speak("Screenshot loaded. Confirm the extracted details before verification.");
+    }
   };
 
-  const reportToBank = () => {
-    speak("Fake or mismatched payment reported to the bank fraud desk.");
-    alert(`Reported to ${bank} (demo). Transaction ${txnId || "(unknown)"} flagged as suspicious.`);
-  };
-
-  const addDemoBankTxn = () => {
-    addTxn({ txnId: `TXN${Math.random().toString(36).slice(2, 10).toUpperCase()}`, amount: 500, beneficiary: "Demo User", account: "XXXX9999", ifsc: "SBIN0009999", status: "completed", note: "Demo added" });
-    speak("Demo transaction added to bank database.");
+  const reportToBank = async () => {
+    const session = loadSession();
+    if (!session?.token || !txnId.trim()) return;
+    try {
+      const response = await reportBankTransaction(session.token, txnId);
+      setBackendMessage(response.message);
+      speak(response.message);
+    } catch (error) {
+      setBackendMessage(`Report failed: ${String(error)}`);
+    }
   };
 
   return (
@@ -93,9 +154,6 @@ export function UpiVerification() {
           <div className="eyebrow">UPI payment verification</div>
           <h1 className="page-title">Verify a UPI payment screenshot</h1>
           <p className="page-sub">Upload a screenshot or enter a Transaction ID. We check the bank database to confirm the payment really happened, the amount matches, and the beneficiary is correct. Fake or mismatched payments can be reported to the bank.</p>
-        </div>
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn btn-sm" onClick={addDemoBankTxn}>Add demo bank txn</button>
         </div>
       </div>
 
@@ -122,7 +180,7 @@ export function UpiVerification() {
         <div className="field"><span>Upload UPI screenshot</span>
           <input ref={fileInput} type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
-        <button className="btn btn-sm" type="button" onClick={() => void verifyScreenshot()} disabled={!file}>Analyse screenshot (simulated OCR)</button>
+        <button className="btn btn-sm" type="button" onClick={() => void verifyScreenshot()} disabled={!file || backendBusy}>{backendBusy ? "Analysing screenshot…" : "Analyse screenshot"}</button>
         <div className="field"><span>Or enter Transaction ID manually</span>
           <input className="input" placeholder="TXN9A2F4C1B" value={txnId} onChange={(e) => setTxnId(e.target.value)} />
         </div>
@@ -135,9 +193,10 @@ export function UpiVerification() {
           </div>
         </div>
         <div className="row" style={{ gap: 10 }}>
-          <button className="btn btn-primary" onClick={verify} disabled={!txnId.trim()}>Verify payment</button>
-          {status === "bad" && <button className="btn btn-danger" onClick={reportToBank}>Report to bank</button>}
+          <button className="btn btn-primary" onClick={verify} disabled={!txnId.trim() || backendBusy}>{backendBusy ? "Verifying…" : "Verify payment"}</button>
+          {status === "bad" && <button className="btn btn-danger" onClick={() => void reportToBank()}>Report to bank</button>}
         </div>
+        {backendMessage && <div className="tiny muted">{backendMessage}</div>}
       </section>
 
       {result && (
@@ -170,7 +229,7 @@ export function UpiVerification() {
       <section className="card card-pad">
         <div className="card-title" style={{ marginBottom: 6 }}>How UPI verification works</div>
         <p className="tiny muted" style={{ lineHeight: 1.6 }}>
-          1. The screenshot is analysed (simulated OCR here) to extract Transaction ID, amount and beneficiary. 2. The Transaction ID is looked up in the bank database. 3. Amount and beneficiary are compared against the bank record. 4. If the ID is missing or any field mismatches, the payment is flagged FAKE and can be reported to the bank. 5. Transactions added by an admin in the Bank Portal appear here immediately.
+          1. The screenshot is registered, hashed and analysed for provenance/manipulation signals. 2. Confirmed transaction fields are checked against the backend bank database. 3. Amount, beneficiary, bank and settlement status are compared. 4. If the record is missing or mismatched, the payment is flagged for review and the report is persisted as an alert. 5. Transactions added by an administrator in the Bank Portal appear here immediately.
         </p>
       </section>
     </div>

@@ -9,21 +9,20 @@ import { EvidenceLab } from "./pages/EvidenceLab";
 import { PhishingScanner } from "./pages/PhishingScanner";
 import { UpiVerification } from "./pages/UpiVerification";
 import { BankPortal } from "./pages/BankPortal";
+import { Maintenance } from "./pages/Maintenance";
 import { GlobeView } from "./pages/GlobeView";
 import { WebsiteScanner } from "./pages/Website";
 import { AttackPaths, ThreatLink } from "./pages/Graphs";
-import { ModelLab } from "./pages/ModelLab";
 import { Ledger } from "./pages/Ledger";
 import { Report } from "./pages/Report";
 import { Login } from "./pages/Login";
 import { clearSession, loadSession, type Role, type Session } from "./lib/auth";
-import { listModels } from "./lib/api";
 
 const NAV_GROUPS: { title: string; pages: Page[] }[] = [
   { title: "Phishing & Fraud Detection", pages: ["phishing", "upi", "bank"] },
   { title: "Provenance AI", pages: ["provenance", "ledger", "report"] },
   { title: "Threat Intelligence", pages: ["globe", "website", "attackPaths", "threatLink"] },
-  { title: "ML & Models", pages: ["modelLab"] },
+  { title: "Predictive Maintenance", pages: ["maintenance"] },
 ];
 
 export default function App() {
@@ -31,7 +30,6 @@ export default function App() {
   const caseFile = activeCase(state);
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const role: Role | null = session?.role ?? null;
-  const [backendModelCount, setBackendModelCount] = useState<number | null>(null);
   const [page, setPage] = useState<Page>("overview");
   const [focusEvidence, setFocusEvidence] = useState<string | null>(null);
   const [demoBusy, setDemoBusy] = useState(false);
@@ -42,6 +40,7 @@ export default function App() {
     "Phishing & Fraud Detection": true,
     "Provenance AI": true,
     "Threat Intelligence": true,
+    "Predictive Maintenance": true,
   });
 
   const graph = useMemo(() => buildThreatGraph(caseFile), [caseFile]);
@@ -52,22 +51,6 @@ export default function App() {
     const timer = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(timer);
   }, [toast]);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!session?.token) {
-      setBackendModelCount(null);
-      return () => { cancelled = true; };
-    }
-    void listModels(session.token)
-      .then((response) => {
-        if (!cancelled) setBackendModelCount(response.models.length);
-      })
-      .catch(() => {
-        if (!cancelled) setBackendModelCount(null);
-      });
-    return () => { cancelled = true; };
-  }, [session?.token]);
 
   const clearFocus = useCallback(() => setFocusEvidence(null), []);
 
@@ -206,10 +189,9 @@ export default function App() {
           </div>
           <div className="topbar-spacer" />
           <div className="topbar-status">
-            <span className="dot" /> Analysis engine ready · runs on this device
+            <span className="dot" /> Local analysis ready · authenticated services connected
           </div>
-          {session?.token && <span className="chip chip-cyan">Backend ML · {backendModelCount ?? "…"} models</span>}
-          {!session?.token && <span className="chip">Local demo mode</span>}
+          {session?.token && <span className="chip chip-cyan">Backend connected</span>}
           <span className="chip">{caseFile.evidence.length} exhibits</span>
           <span className={`chip ${role === "admin" ? "chip-cyan" : ""}`}>
             {role === "admin" ? "Admin session" : "Consumer session"}
@@ -239,11 +221,11 @@ export default function App() {
           {page === "phishing" && <PhishingScanner />}
           {page === "upi" && <UpiVerification />}
           {page === "bank" && <BankPortal isAdmin={role === "admin"} />}
+          {page === "maintenance" && <Maintenance />}
           {page === "globe" && <GlobeView />}
           {page === "website" && <WebsiteScanner />}
           {page === "attackPaths" && <AttackPaths />}
           {page === "threatLink" && <ThreatLink />}
-          {page === "modelLab" && <ModelLab />}
           {page === "ledger" && <Ledger />}
           {page === "report" && <Report />}
         </div>

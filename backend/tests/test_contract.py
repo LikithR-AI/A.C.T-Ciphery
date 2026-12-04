@@ -17,5 +17,8 @@ def test_required_api_paths_are_registered():
         "/api/v1/training/start",
         "/api/v1/reports/generate",
         "/api/v1/reports/{report_id}",
+        "/api/v1/bank/transactions",
+        "/api/v1/bank/verify",
+        "/api/v1/website/scan",
     }
     assert required <= paths

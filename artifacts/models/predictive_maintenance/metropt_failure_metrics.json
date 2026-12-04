@@ -1,0 +1,80 @@
+{
+  "random_forest": {
+    "accuracy": 0.9969280607685433,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "confusion_matrix": [
+      [
+        17849,
+        0
+      ],
+      [
+        55,
+        0
+      ]
+    ],
+    "false_positive_rate": 0.0,
+    "support": {
+      "negative": 17849,
+      "positive": 55
+    },
+    "roc_auc": 0.8072171091836059,
+    "pr_auc": 0.008202042874572766,
+    "model": "random_forest",
+    "train_rows": 43488,
+    "test_rows": 17904
+  },
+  "xgboost": {
+    "accuracy": 0.9969280607685433,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "confusion_matrix": [
+      [
+        17849,
+        0
+      ],
+      [
+        55,
+        0
+      ]
+    ],
+    "false_positive_rate": 0.0,
+    "support": {
+      "negative": 17849,
+      "positive": 55
+    },
+    "roc_auc": 0.9156204320079047,
+    "pr_auc": 0.07309136857135326,
+    "model": "xgboost",
+    "train_rows": 43488,
+    "test_rows": 17904
+  },
+  "logistic_regression": {
+    "accuracy": 0.9968163538873994,
+    "precision": 0.47058823529411764,
+    "recall": 0.2909090909090909,
+    "f1": 0.3595505617977528,
+    "confusion_matrix": [
+      [
+        17831,
+        18
+      ],
+      [
+        39,
+        16
+      ]
+    ],
+    "false_positive_rate": 0.001008459857695109,
+    "support": {
+      "negative": 17849,
+      "positive": 55
+    },
+    "roc_auc": 0.5642241225635254,
+    "pr_auc": 0.2472867567627886,
+    "model": "logistic_regression",
+    "train_rows": 43488,
+    "test_rows": 17904
+  }
+}

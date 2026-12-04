@@ -1,5 +1,5 @@
 export type Role = "consumer" | "admin";
-export type SessionSource = "backend" | "demo";
+export type SessionSource = "backend";
 
 export interface Session {
   role: Role;
@@ -7,12 +7,6 @@ export interface Session {
   token?: string;
   source: SessionSource;
 }
-
-export const DEMO_ACCOUNTS: Record<Role, { user: string; pass: string; label: string }> = {
-  consumer: { user: "consumer", pass: "consumer123", label: "Consumer" },
-  admin: { user: "admin", pass: "admin123", label: "Admin" },
-};
-
 const KEY = "act-ciphery.session.v1";
 
 export function loadSession(): Session | null {
@@ -20,7 +14,7 @@ export function loadSession(): Session | null {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Session;
-    if ((parsed.role !== "consumer" && parsed.role !== "admin") || !parsed.username) return null;
+    if ((parsed.role !== "consumer" && parsed.role !== "admin") || !parsed.username || parsed.source !== "backend" || !parsed.token) return null;
     return parsed;
   } catch {
     return null;
@@ -41,20 +35,6 @@ export function saveBackendSession(username: string, role: string, token: string
   return session;
 }
 
-export function saveDemoSession(role: Role): Session {
-  const session: Session = { role, username: DEMO_ACCOUNTS[role].user, source: "demo" };
-  saveSession(session);
-  return session;
-}
-
-export function loadRole(): Role | null {
-  return loadSession()?.role ?? null;
-}
-
-export function saveRole(role: Role) {
-  saveDemoSession(role);
-}
-
 export function clearSession() {
   try {
     localStorage.removeItem(KEY);
@@ -62,5 +42,3 @@ export function clearSession() {
     /* ignore */
   }
 }
-
-export const clearRole = clearSession;

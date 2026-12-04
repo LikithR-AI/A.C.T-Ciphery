@@ -12,9 +12,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> TokenResponse:
-    if db.scalar(select(User.id).limit(1)) is not None:
-        raise HTTPException(status_code=403, detail="Registration is closed after the first account; use an administrator workflow.")
-    user = User(username=payload.username, password_hash=hash_password(payload.password), role="admin")
+    username = payload.username.strip()
+    if db.scalar(select(User.id).where(User.username == username)) is not None:
+        raise HTTPException(status_code=409, detail="That username is already registered.")
+    # The first account is the local administrator bootstrap. Public sign-ups
+    # after that are consumers; elevated roles are never client-selectable.
+    first_account = db.scalar(select(User.id).limit(1)) is None
+    user = User(username=username, password_hash=hash_password(payload.password), role="admin" if first_account else "consumer")
     db.add(user)
     db.commit()
     db.refresh(user)
